@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+    <title>糖糖控糖 - 糖尿病健康管理助手</title>
+    <meta name="description" content="糖糖控糖 APP - 专业的糖尿病健康管理工具"/>
+    <meta name="theme-color" content="#10b981"/>
+    
+    <!-- 外部样式 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-preferrer"/>
+    <!-- 项目样式 -->
+    <link rel="stylesheet" href="src/css/style.css"/>
+</head>
+<body>
+
+    <!-- Toast 容器 -->
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <!-- 主应用容器 -->
+    <div id="app">
+
+        <!-- 首页 -->
+        <main class="page active" id="home-page">
+            <section class="welcome-section">
+                <h1 class="welcome-title" id="welcome-title">欢迎使用糖糖控糖</h1>
+                <p class="welcome-subtitle">今天是您控糖的第 <span id="streak-count">0</span> 天</p>
+            </section>
+
+            <section class="quick-actions">
+                <button class="quick-btn" id="quick-glucose">
+                    <i class="fas fa-tint"></i><span>记录血糖</span>
+                </button>
+                <button class="quick-btn" id="quick-food">
+                    <i class="fas fa-utensils"></i><span>记录饮食</span>
+                </button>
+                <button class="quick-btn" id="quick-water">
+                    <i class="fas fa-glass-water"></i><span>记录饮水</span>
+                </button>
+                <button class="quick-btn" id="quick-med">
+                    <i class="fas fa-pills"></i><span>记录用药</span>
+                </button>
+                <button class="quick-btn" id="quick-audio">
+                    <i class="fas fa-microphone"></i><span>语音记录</span>
+                </button>
+                <button class="quick-btn" id="quick-food-photo">
+                    <i class="fas fa-camera-retro"></i><span>拍照识食</span>
+                </button>
+            </section>
+
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="today-glucose">--</div>
+                    <div class="stat-label">今日血糖 (mmol/L)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="today-carbs">0</div>
+                    <div class="stat-label">今日碳水 (g)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="today-water">0</div>
+                    <div class="stat-label">饮水量 (ml)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avg-glucose">--</div>
+                    <div class="stat-label">近 7 天平均</div>
+                </div>
+            </section>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">健康目标</h2>
+                    <span class="glucose-indicator normal" id="goal-status">暂无数据</span>
+                </div>
+                <p class="card-subtitle" id="goal-progress">今日血糖达标率：0%</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">最近记录</h2></div>
+                <div class="record-list" id="recent-records">
+                    <p style="text-align:center;color:var(--text-secondary);padding:20px;">暂无记录，点击快捷按钮开始记录吧！</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- 记录页面 -->
+        <main class="page" id="record-page">
+            <h1 class="sr-only">健康记录</h1>
+
+            <div class="record-tabs">
+                <button class="record-tab active" data-tab="glucose">血糖</button>
+                <button class="record-tab" data-tab="food">饮食</button>
+                <button class="record-tab" data-tab="water">饮水</button>
+                <button class="record-tab" data-tab="med">用药</button>
+                <button class="record-tab" data-tab="audio">语音</button>
+            </div>
+
+            <div class="card" id="tab-glucose">
+                <h2 class="card-title">记录血糖</h2>
+                <form id="glucose-form" style="margin-top:16px;">
+                    <div class="form-group">
+                        <label class="form-label" for="glucose-value">血糖值 (mmol/L)</label>
+                        <div style="display:flex;gap:8px;">
+                            <input type="number" class="form-input" id="glucose-value" step="0.1" min="1" max="50" placeholder="请输入血糖值" required style="flex:1;"/>
+                            <button type="button" class="btn btn-secondary" id="glucose-speech-btn" title="语音录入" style="width:auto;padding:8px 12px;">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="glucose-type">测量时间</label>
+                        <select class="form-select" id="glucose-type" required>
+                            <option value="">请选择</option>
+                            <option value="fasting">空腹</option>
+                            <option value="before-meal">餐前</option>
+                            <option value="after-meal">餐后 2 小时</option>
+                            <option value="random">随机</option>
+                            <option value="bedtime">睡前</option>
+                        </select>
+                    </div>
+                    <!-- 语音识别实时结果显示区 -->
+                    <div id="glucose-speech-result" class="speech-live-result hidden" style="margin-top:12px;padding:12px;background:var(--bg-secondary);border-radius:var(--radius-sm);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                            <span style="font-size:12px;font-weight:600;color:var(--primary-color);">🎤 语音识别中...</span>
+                            <span id="glucose-speech-timer" style="font-size:12px;color:var(--text-secondary);">00:00</span>
+                        </div>
+                        <textarea id="glucose-speech-text" class="form-input" rows="3" placeholder="正在识别..." style="resize:none;font-size:14px;"></textarea>
+                        <div id="glucose-speech-extracted" style="margin-top:8px;font-size:12px;color:var(--success-color);"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">保存记录</button>
+                </form>
+            </div>
+
+            <div class="card hidden" id="tab-food">
+                <h2 class="card-title">记录饮食</h2>
+                <form id="food-form" style="margin-top:16px;">
+                    <div class="form-group">
+                        <label class="form-label" for="food-name">食物名称</label>
+                        <div style="display:flex;gap:8px;">
+                            <input type="text" class="form-input" id="food-name" placeholder="例如：米饭" required style="flex:1;"/>
+                            <button type="button" class="btn btn-secondary" id="food-speech-btn" title="语音录入" style="width:auto;padding:8px 12px;">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                        </div>
+                        <p class="form-hint">输入常见食物名称可自动匹配营养数据</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="food-weight">重量 (g)</label>
+                        <div style="display:flex;gap:8px;">
+                            <input type="number" class="form-input" id="food-weight" min="1" placeholder="请输入重量" required style="flex:1;"/>
+                            <button type="button" class="btn btn-secondary" id="food-weight-speech-btn" title="语音录入重量" style="width:auto;padding:8px 12px;">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- 语音识别实时结果显示区 -->
+                    <div id="food-speech-result" class="speech-live-result hidden" style="margin-top:12px;padding:12px;background:var(--bg-secondary);border-radius:var(--radius-sm);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                            <span style="font-size:12px;font-weight:600;color:var(--primary-color);">🎤 语音识别中...</span>
+                            <span id="food-speech-timer" style="font-size:12px;color:var(--text-secondary);">00:00</span>
+                        </div>
+                        <textarea id="food-speech-text" class="form-input" rows="3" placeholder="正在识别..." style="resize:none;font-size:14px;"></textarea>
+                        <div id="food-speech-extracted" style="margin-top:8px;font-size:12px;color:var(--success-color);"></div>
+                    </div>
+                    
+                    <!-- 新增：食物营养信息展示区 -->
+                    <div id="food-nutrition-info" class="hidden" style="margin-top:16px;padding:12px;background:var(--bg-color);border-radius:var(--radius-sm);">
+                        <p style="font-size:13px;font-weight:600;margin-bottom:8px;" id="food-nutrition-title">食物营养信息</p>
+                        <!-- 新增：糖类等级标签 -->
+                        <div id="sugar-level-display" style="text-align:center;"></div>
+                        <div class="food-detail-grid">
+                            <!-- 新增：总糖含量 -->
+                            <div class="food-detail-item">
+                                <div class="food-detail-value" id="nutrition-sugar">--</div>
+                                <div class="food-detail-label">总糖 (g/100g)</div>
+                            </div>
+                            <!-- 原有：碳水含量 -->
+                            <div class="food-detail-item">
+                                <div class="food-detail-value" id="nutrition-carbs">--</div>
+                                <div class="food-detail-label">碳水 (g/100g)</div>
+                            </div>
+                            <!-- 新增：GI 值 -->
+                            <div class="food-detail-item">
+                                <div class="food-detail-value" id="nutrition-gi">--</div>
+                                <div class="food-detail-label">GI 值</div>
+                            </div>
+                            <!-- 新增：GL 值 -->
+                            <div class="food-detail-item">
+                                <div class="food-detail-value" id="nutrition-gl">--</div>
+                                <div class="food-detail-label">GL 值</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 新增：本次摄入计算结果 -->
+                    <div id="food-intake-result" class="hidden" style="margin-top:12px;padding:12px;background:var(--bg-color);border-radius:var(--radius-sm);">
+                        <p style="font-size:13px;font-weight:600;margin-bottom:8px;">本次摄入（<span id="intake-weight">0</span>g）</p>
+                        <div class="food-detail-grid">
+                            <!-- 新增：本次总糖 -->
+                            <div class="food-detail-item">
+                                <div class="food-detail-value" id="intake-sugar">0</div>
+                                <div class="food-detail-label">总糖 (g)</div>
+                            </div>
+                            <!-- 原有：本次碳水 -->
+                            <div class="food-detail-item">
+                                <div class="food-detail-value" id="intake-carbs">0</div>
+                                <div class="food-detail-label">碳水 (g)</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 新增：手动编辑营养数据 -->
+                    <div id="food-manual-edit" class="hidden" style="margin-top:12px;padding:12px;background:var(--bg-color);border-radius:var(--radius-sm);">
+                        <p style="font-size:13px;font-weight:600;margin-bottom:8px;">
+                            <i class="fas fa-edit" style="color:var(--warning-color);"></i> 手动编辑营养数据
+                        </p>
+                        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+                            <div class="form-group" style="margin-bottom:8px;">
+                                <label class="form-label" style="font-size:12px;" for="manual-sugar">总糖 (g/100g)</label>
+                                <input type="number" class="form-input" id="manual-sugar" step="0.1" min="0" style="padding:6px 8px;font-size:14px;"/>
+                            </div>
+                            <div class="form-group" style="margin-bottom:8px;">
+                                <label class="form-label" style="font-size:12px;" for="manual-carbs">碳水 (g/100g)</label>
+                                <input type="number" class="form-input" id="manual-carbs" step="0.1" min="0" style="padding:6px 8px;font-size:14px;"/>
+                            </div>
+                            <div class="form-group" style="margin-bottom:8px;">
+                                <label class="form-label" style="font-size:12px;" for="manual-gi">GI 值</label>
+                                <input type="number" class="form-input" id="manual-gi" step="0.1" min="0" max="100" style="padding:6px 8px;font-size:14px;"/>
+                            </div>
+                            <div class="form-group" style="margin-bottom:8px;">
+                                <label class="form-label" style="font-size:12px;" for="manual-gl">GL 值</label>
+                                <input type="number" class="form-input" id="manual-gl" step="0.1" min="0" style="padding:6px 8px;font-size:14px;"/>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-secondary" id="food-confirm-edit" style="width:100%;margin-top:8px;">确认使用</button>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width:100%;">保存记录</button>
+                </form>
+            </div>
+
+            <div class="card hidden" id="tab-water">
+                <h2 class="card-title">记录饮水</h2>
+                <form id="water-form" style="margin-top:16px;">
+                    <div class="form-group">
+                        <label class="form-label" for="water-amount">饮水量 (ml)</label>
+                        <div style="display:flex;gap:8px;">
+                            <input type="number" class="form-input" id="water-amount" min="1" placeholder="请输入饮水量" required style="flex:1;"/>
+                            <button type="button" class="btn btn-secondary" id="water-quick-200">
+                                <span style="font-size:12px;">+200ml</span>
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="water-quick-300">
+                                <span style="font-size:12px;">+300ml</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="water-time">饮水时间</label>
+                        <input type="time" class="form-input" id="water-time" required/>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">保存记录</button>
+                </form>
+            </div>
+
+            <div class="card hidden" id="tab-med">
+                <h2 class="card-title">记录用药</h2>
+                <form id="med-form" style="margin-top:16px;">
+                    <div class="form-group">
+                        <label class="form-label" for="med-name">药物名称</label>
+                        <div style="display:flex;gap:8px;">
+                            <input type="text" class="form-input" id="med-name" placeholder="例如：二甲双胍" required style="flex:1;"/>
+                            <button type="button" class="btn btn-secondary" id="med-speech-btn" title="语音录入" style="width:auto;padding:8px 12px;">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="med-dosage">剂量</label>
+                        <input type="text" class="form-input" id="med-dosage" placeholder="例如：0.5g" required/>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="med-time">服药时间</label>
+                        <select class="form-select" id="med-time" required>
+                            <option value="">请选择</option>
+                            <option value="before-breakfast">早餐前</option>
+                            <option value="after-breakfast">早餐后</option>
+                            <option value="before-lunch">午餐前</option>
+                            <option value="after-lunch">午餐后</option>
+                            <option value="before-dinner">晚餐前</option>
+                            <option value="after-dinner">晚餐后</option>
+                            <option value="bedtime">睡前</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">保存记录</button>
+                </form>
+            </div>
+
+            <div class="card hidden" id="tab-audio">
+                <h2 class="card-title">语音记录</h2>
+                
+                <!-- 新增：语音转文字功能 -->
+                <div class="speech-section" style="margin-top:16px;">
+                    <div class="speech-result-box">
+                        <p style="font-size:14px;font-weight:600;margin-bottom:12px;">语音转文字结果</p>
+                        <div class="speech-result-text" id="speech-result-text">
+                            点击开始按钮开始语音记录...
+                        </div>
+                        <div class="speech-type-buttons">
+                            <button type="button" class="speech-type-btn" id="speech-start-btn">
+                                <i class="fas fa-microphone"></i>
+                                <span>开始录音</span>
+                            </button>
+                            <button type="button" class="speech-type-btn" id="speech-stop-btn" disabled>
+                                <i class="fas fa-stop"></i>
+                                <span>停止录音</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 语音类型选择模态框 -->
+                    <div class="modal-overlay speech-type-modal" id="speech-type-modal">
+                        <div class="modal">
+                            <div class="modal-header">
+                                <h3 class="modal-title">选择语音类型</h3>
+                                <button type="button" class="modal-close" id="speech-type-close">×</button>
+                            </div>
+                            <div class="modal-body">
+                                <p class="speech-type-select-title">请选择要记录的内容类型</p>
+                                <div class="speech-type-grid">
+                                    <div class="speech-type-option" data-type="glucose">
+                                        <i class="fas fa-tint"></i>
+                                        <span>血糖记录</span>
+                                    </div>
+                                    <div class="speech-type-option" data-type="food">
+                                        <i class="fas fa-utensils"></i>
+                                        <span>饮食记录</span>
+                                    </div>
+                                    <div class="speech-type-option" data-type="exercise">
+                                        <i class="fas fa-running"></i>
+                                        <span>运动记录</span>
+                                    </div>
+                                    <div class="speech-type-option" data-type="general">
+                                        <i class="fas fa-comment"></i>
+                                        <span>一般记录</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary speech-cancel-btn" id="speech-type-cancel">取消</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 语音确认模态框 -->
+                    <div class="modal-overlay speech-confirm-modal" id="speech-confirm-modal">
+                        <div class="modal">
+                            <div class="modal-header">
+                                <h3 class="modal-title">确认语音记录</h3>
+                                <button type="button" class="modal-close" id="speech-confirm-close">×</button>
+                            </div>
+                            <div class="modal-body">
+                                <h4 class="speech-confirm-title" id="speech-confirm-type">血糖记录</h4>
+                                <p class="speech-confirm-subtitle">以下是识别的文字内容，请确认：</p>
+                                <div class="speech-transcript-display">
+                                    <p class="speech-transcript-text" id="speech-transcript-text"></p>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" id="speech-confirm-cancel">取消</button>
+                                <button type="button" class="btn btn-primary" id="speech-confirm-save">保存记录</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 拍照功能 -->
+                <div class="camera-section">
+                    <h3 style="font-size:15px;font-weight:600;margin-bottom:12px;">拍照记录</h3>
+                    <div class="camera-preview" id="camera-preview">
+                        <div class="camera-placeholder">
+                            <i class="fas fa-camera" style="font-size:48px;color:#666;margin-bottom:8px;"></i>
+                            <p>点击下方按钮拍照</p>
+                        </div>
+                    </div>
+                    <div class="camera-controls">
+                        <button type="button" class="camera-btn" id="camera-start">
+                            <i class="fas fa-video"></i>
+                        </button>
+                        <button type="button" class="camera-btn hidden" id="camera-capture">
+                            <i class="fas fa-camera"></i>
+                        </button>
+                        <button type="button" class="camera-btn hidden" id="camera-stop">
+                            <i class="fas fa-stop-circle"></i>
+                        </button>
+                    </div>
+                    <div class="photo-actions">
+                        <button type="button" class="btn btn-secondary" id="photo-retake" disabled>重拍</button>
+                        <button type="button" class="btn btn-primary" id="photo-save" disabled>保存</button>
+                    </div>
+                    <!-- 照片预览和选择模态框 -->
+                    <div class="modal-overlay" id="photo-modal">
+                        <div class="modal">
+                            <div class="modal-header">
+                                <h3 class="modal-title">选择照片</h3>
+                                <button type="button" class="modal-close" id="photo-modal-close">×</button>
+                            </div>
+                            <div class="modal-body">
+                                <div id="photo-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 录音功能 -->
+                <div class="recorder-section">
+                    <h3 style="font-size:15px;font-weight:600;margin-bottom:12px;">录音记录</h3>
+                    <div class="recorder-display">
+                        <div class="recorder-timer" id="recorder-timer">00:00</div>
+                        <div class="recorder-wave" id="recorder-wave">
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                        </div>
+                    </div>
+                    <div class="photo-actions">
+                        <button type="button" class="btn btn-secondary" id="recorder-start">开始录音</button>
+                        <button type="button" class="btn btn-primary hidden" id="recorder-stop">停止</button>
+                        <button type="button" class="btn btn-secondary hidden" id="recorder-save">保存</button>
+                    </div>
+                    <div class="recorded-list" id="recorded-list">
+                        <!-- 录音列表动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 统计页面 -->
+        <main class="page" id="stats-page">
+            <h1 style="font-size:20px;font-weight:600;margin-bottom:16px;">数据统计</h1>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">血糖趋势</h2>
+                    <select class="form-select" id="stats-period" style="width:auto;padding:6px 10px;font-size:13px;">
+                        <option value="7">近 7 天</option>
+                        <option value="30">近 30 天</option>
+                        <option value="90">近 90 天</option>
+                    </select>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-tooltip" id="chart-tooltip">
+                        <div class="tooltip-date" id="tooltip-date"></div>
+                        <div class="tooltip-value" id="tooltip-value"></div>
+                        <div class="tooltip-status" id="tooltip-status"></div>
+                    </div>
+                    <canvas id="glucose-chart" style="width:100%;height:200px;"></canvas>
+                    <div class="chart-placeholder hidden" id="chart-placeholder">
+                        暂无数据
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">饮食统计</h2></div>
+                <div class="record-list" id="food-stats">
+                    <p style="text-align:center;color:var(--text-secondary);padding:20px;">暂无饮食记录</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">健康报告</h2></div>
+                <div style="padding:12px 0;">
+                    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-color);">
+                        <span style="color:var(--text-secondary);">总记录数</span>
+                        <span style="font-weight:600;" id="total-records">0</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-color);">
+                        <span style="color:var(--text-secondary);">达标率</span>
+                        <span style="font-weight:600;" id="compliance-rate">0%</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-color);">
+                        <span style="color:var(--text-secondary);">控糖天数</span>
+                        <span style="font-weight:600;" id="control-days">0</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 设置页面 -->
+        <main class="page" id="settings-page">
+            <h1 style="font-size:20px;font-weight:600;margin-bottom:16px;">设置</h1>
+            
+            <div class="settings-section">
+                <div class="settings-item" id="settings-goal">
+                    <div class="settings-icon">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <div class="settings-content">
+                        <div class="settings-title">健康目标</div>
+                        <div class="settings-desc">设置血糖目标范围</div>
+                    </div>
+                    <i class="fas fa-chevron-right settings-arrow"></i>
+                </div>
+                <div class="settings-item" id="settings-reminder">
+                    <div class="settings-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="settings-content">
+                        <div class="settings-title">提醒设置</div>
+                        <div class="settings-desc">测量和用药提醒</div>
+                    </div>
+                    <i class="fas fa-chevron-right settings-arrow"></i>
+                </div>
+                <div class="settings-item" id="settings-export">
+                    <div class="settings-icon">
+                        <i class="fas fa-download"></i>
+                    </div>
+                    <div class="settings-content">
+                        <div class="settings-title">数据导出</div>
+                        <div class="settings-desc">导出健康数据</div>
+                    </div>
+                    <i class="fas fa-chevron-right settings-arrow"></i>
+                </div>
+                <div class="settings-item" id="settings-import">
+                    <div class="settings-icon">
+                        <i class="fas fa-upload"></i>
+                    </div>
+                    <div class="settings-content">
+                        <div class="settings-title">数据导入</div>
+                        <div class="settings-desc">从文件导入数据</div>
+                    </div>
+                    <i class="fas fa-chevron-right settings-arrow"></i>
+                </div>
+                <div class="settings-item" id="settings-clear">
+                    <div class="settings-icon">
+                        <i class="fas fa-trash"></i>
+                    </div>
+                    <div class="settings-content">
+                        <div class="settings-title">清除数据</div>
+                        <div class="settings-desc">清除所有本地数据</div>
+                    </div>
+                    <i class="fas fa-chevron-right settings-arrow"></i>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <div class="settings-item" id="settings-about">
+                    <div class="settings-icon">
+                        <i class="fas fa-info-circle"></i>
+                    </div>
+                    <div class="settings-content">
+                        <div class="settings-title">关于</div>
+                        <div class="settings-desc">版本信息和使用说明</div>
+                    </div>
+                    <i class="fas fa-chevron-right settings-arrow"></i>
+                </div>
+            </div>
+            
+            <button class="btn btn-danger" id="settings-logout" style="width:100%;margin-top:16px;">
+                <i class="fas fa-sign-out-alt"></i> 退出登录
+            </button>
+        </main>
+
+    </div>
+
+    <!-- 底部导航 -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-page="home">
+            <i class="fas fa-home"></i>
+            <span>首页</span>
+        </button>
+        <button class="nav-item" data-page="record">
+            <i class="fas fa-edit"></i>
+            <span>记录</span>
+        </button>
+        <button class="nav-item" data-page="stats">
+            <i class="fas fa-chart-line"></i>
+            <span>统计</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+            <i class="fas fa-cog"></i>
+            <span>设置</span>
+        </button>
+    </nav>
+
+    <!-- 模态框：血糖目标设置 -->
+    <div class="modal-overlay" id="goal-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">设置血糖目标</h3>
+                <button type="button" class="modal-close" id="goal-modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" for="goal-min">最低目标值 (mmol/L)</label>
+                    <input type="number" class="form-input" id="goal-min" step="0.1" min="1" max="20" value="3.9"/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="goal-max">最高目标值 (mmol/L)</label>
+                    <input type="number" class="form-input" id="goal-max" step="0.1" min="1" max="30" value="10.0"/>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="goal-modal-cancel">取消</button>
+                <button type="button" class="btn btn-primary" id="goal-modal-save">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：关于 -->
+    <div class="modal-overlay" id="about-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">关于糖糖控糖</h3>
+                <button type="button" class="modal-close" id="about-modal-close">×</button>
+            </div>
+            <div class="modal-body" style="text-align:center;">
+                <div style="width:80px;height:80px;background:linear-gradient(135deg,var(--primary-color),var(--primary-light));border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                    <i class="fas fa-heart" style="font-size:36px;color:white;"></i>
+                </div>
+                <h3 style="font-size:18px;font-weight:600;margin-bottom:4px;">糖糖控糖</h3>
+                <p style="color:var(--text-secondary);margin-bottom:16px;">糖尿病健康管理助手</p>
+                <p style="font-size:13px;color:var(--text-secondary);">版本 v1.0.0</p>
+                <p style="font-size:12px;color:var(--text-secondary);margin-top:16px;">专业的糖尿病健康管理工具<br/>帮助您更好地控制血糖</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" style="width:100%;" id="about-modal-ok">我知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 脚本 -->
+    <script src="src/js/config.js"></script>
+    <script src="src/js/utils/storage.js"></script>
+    <script src="src/js/utils/format.js"></script>
+    <script src="src/js/utils/speech.js"></script>
+    <script src="src/js/data/foodDB.js"></script>
+    <script src="src/js/modules/glucose.js"></script>
+    <script src="src/js/modules/food.js"></script>
+    <script src="src/js/modules/water.js"></script>
+    <script src="src/js/modules/medication.js"></script>
+    <script src="src/js/modules/audio.js"></script>
+    <script src="src/js/modules/stats.js"></script>
+    <script src="src/js/app.js"></script>
+</body>
+</html>
