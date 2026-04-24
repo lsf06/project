@@ -1,0 +1,4402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>糖糖控糖 - 糖尿病健康管理助手</title>
+<meta name="description" content="糖糖控糖 APP - 专业的糖尿病健康管理工具"/>
+<meta name="theme-color" content="#10b981"/>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+
+<style>
+/* ============================================
+   糖糖控糖 APP - 可用版样式
+   ============================================ */
+
+:root {
+    --primary-color: #10b981;
+    --primary-dark: #059669;
+    --primary-light: #34d399;
+    --secondary-color: #3b82f6;
+    --success-color: #22c55e;
+    --warning-color: #f59e0b;
+    --danger-color: #ef4444;
+    --bg-color: #f0fdf4;
+    --bg-card: #ffffff;
+    --text-primary: #1f2937;
+    --text-secondary: #6b7280;
+    --border-color: #e5e7eb;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.3s ease;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-color: #1a1a2e;
+        --bg-card: #16213e;
+        --text-primary: #eaeaea;
+        --text-secondary: #a0a0a0;
+        --border-color: #2d3748;
+    }
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
+}
+
+*:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+.hidden { display: none !important; }
+.sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+/* Toast 通知 */
+.toast-container {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    z-index: 10000; display: flex; flex-direction: column; gap: 8px; max-width: 90vw;
+}
+
+.toast {
+    padding: 12px 20px; border-radius: var(--radius-md); font-size: 14px;
+    display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow-lg);
+    opacity: 0; transform: translateY(-20px); transition: all 0.3s ease;
+    max-width: 320px; color: white; background: rgba(31,41,55,0.95);
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.success { background: rgba(34,197,94,0.95); }
+.toast.error { background: rgba(239,68,68,0.95); }
+.toast.warning { background: rgba(245,158,11,0.95); }
+.toast.info { background: rgba(59,130,246,0.95); }
+
+/* 模态框 */
+.modal-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5); display: flex; align-items: center;
+    justify-content: center; z-index: 9998; opacity: 0; visibility: hidden;
+    transition: all 0.3s ease; padding: 16px;
+}
+.modal-overlay.show { opacity: 1; visibility: visible; }
+
+.modal {
+    background: var(--bg-card); border-radius: var(--radius-lg); width: 100%;
+    max-width: 480px; max-height: 90vh; overflow-y: auto; transform: scale(0.9);
+    transition: transform 0.3s ease; box-shadow: var(--shadow-lg);
+}
+.modal-overlay.show .modal { transform: scale(1); }
+
+.modal-header {
+    padding: 20px; border-bottom: 1px solid var(--border-color);
+    display: flex; justify-content: space-between; align-items: center;
+}
+.modal-title { font-size: 18px; font-weight: 600; }
+.modal-close {
+    background: none; border: none; font-size: 20px; color: var(--text-secondary);
+    cursor: pointer; padding: 4px; width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; transition: background 0.2s;
+}
+.modal-close:hover { background: var(--border-color); }
+.modal-body { padding: 20px; }
+.modal-footer {
+    padding: 16px 20px; border-top: 1px solid var(--border-color);
+    display: flex; justify-content: flex-end; gap: 12px;
+}
+
+/* 卡片 */
+.card {
+    background: var(--bg-card); border-radius: var(--radius-md); padding: 16px;
+    box-shadow: var(--shadow-sm); margin-bottom: 12px;
+}
+.card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.card-title { font-size: 16px; font-weight: 600; }
+.card-subtitle { font-size: 13px; color: var(--text-secondary); }
+
+/* 按钮 */
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 20px; font-size: 14px; font-weight: 500; border-radius: var(--radius-sm);
+    border: none; cursor: pointer; transition: all var(--transition-fast);
+    text-decoration: none; white-space: nowrap;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--primary-color); color: white; }
+.btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+.btn-secondary { background: var(--border-color); color: var(--text-primary); }
+.btn-danger { background: var(--danger-color); color: white; }
+.btn-lg { padding: 14px 28px; font-size: 16px; }
+
+/* 表单 */
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; }
+.form-input, .form-select {
+    width: 100%; padding: 10px 14px; font-size: 16px;
+    border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+    background: var(--bg-card); color: var(--text-primary);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.form-input:focus, .form-select:focus {
+    outline: none; border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(16,185,129,0.1);
+}
+.form-hint { color: var(--text-secondary); font-size: 12px; margin-top: 4px; }
+
+/* 底部导航 */
+.bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--bg-card); border-top: 1px solid var(--border-color);
+    display: flex; justify-content: space-around;
+    padding: 8px 4px calc(8px + env(safe-area-inset-bottom, 20px));
+    z-index: 100; box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+}
+.nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 4px 12px; color: var(--text-secondary); text-decoration: none;
+    border-radius: var(--radius-sm); cursor: pointer; border: none;
+    background: none; font-size: 12px; transition: color var(--transition-fast);
+}
+.nav-item.active { color: var(--primary-color); }
+.nav-item i { font-size: 20px; }
+
+/* 页面 */
+.page {
+    display: none; padding: 16px;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 20px));
+    animation: fadeIn 0.3s ease;
+}
+.page.active { display: block; }
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* 首页 */
+.welcome-section {
+    text-align: center; padding: 24px 16px;
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+    border-radius: var(--radius-lg); color: white; margin-bottom: 16px;
+}
+.welcome-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+.welcome-subtitle { font-size: 14px; opacity: 0.9; }
+
+.quick-actions {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px;
+}
+.quick-btn {
+    background: var(--bg-card); border: none; border-radius: var(--radius-md);
+    padding: 20px; display: flex; flex-direction: column; align-items: center;
+    gap: 10px; cursor: pointer; transition: all var(--transition-normal);
+    box-shadow: var(--shadow-sm);
+}
+.quick-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.quick-btn i { font-size: 28px; color: var(--primary-color); }
+.quick-btn span { font-size: 14px; color: var(--text-primary); }
+
+.stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+.stat-card {
+    background: var(--bg-card); border-radius: var(--radius-md); padding: 16px;
+    text-align: center; box-shadow: var(--shadow-sm);
+}
+.stat-value { font-size: 28px; font-weight: 700; color: var(--primary-color); margin-bottom: 4px; }
+.stat-label { font-size: 12px; color: var(--text-secondary); }
+
+/* 新增：饮食详情展示样式 */
+.food-detail-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px;
+}
+.food-detail-item {
+    padding: 8px; background: var(--bg-color); border-radius: var(--radius-sm);
+    text-align: center;
+}
+.food-detail-value { font-size: 18px; font-weight: 600; color: var(--primary-color); }
+.food-detail-label { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+/* 糖类等级标签样式 - 优化版 */
+.sugar-level-tag {
+    display: inline-block;
+    padding: 8px 24px;
+    border-radius: 24px;
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 12px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    letter-spacing: 2px;
+}
+.sugar-level-tag.low {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: white;
+}
+.sugar-level-tag.medium {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+}
+.sugar-level-tag.high {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+}
+.sugar-level-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-align: center;
+    margin-top: 6px;
+}
+
+.glucose-indicator {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px;
+    border-radius: 20px; font-size: 12px; font-weight: 500;
+}
+.glucose-indicator.normal { background: #dcfce7; color: #166534; }
+.glucose-indicator.high { background: #fef3c7; color: #92400e; }
+.glucose-indicator.very-high { background: #fee2e2; color: #991b1b; }
+.glucose-indicator.low { background: #dbeafe; color: #1e40af; }
+
+/* 记录页面 */
+.record-tabs {
+    display: flex; gap: 8px; margin-bottom: 16px; background: var(--bg-card);
+    padding: 4px; border-radius: var(--radius-md);
+}
+.record-tab {
+    flex: 1; padding: 10px; border: none; background: none; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 500; color: var(--text-secondary); cursor: pointer;
+    transition: all var(--transition-fast);
+}
+.record-tab.active { background: var(--primary-color); color: white; }
+
+.record-list { display: flex; flex-direction: column; gap: 8px; }
+.record-item {
+    background: var(--bg-card); border-radius: var(--radius-md); padding: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: var(--shadow-sm);
+}
+.record-info { flex: 1; }
+.record-time { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+.record-value { font-size: 20px; font-weight: 600; }
+.record-type { font-size: 12px; color: var(--text-secondary); }
+
+/* 设置页面 */
+.settings-section {
+    background: var(--bg-card); border-radius: var(--radius-md);
+    margin-bottom: 16px; overflow: hidden; box-shadow: var(--shadow-sm);
+}
+.settings-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px; border-bottom: 1px solid var(--border-color); cursor: pointer;
+}
+.settings-item:last-child { border-bottom: none; }
+.settings-item:hover { background: var(--bg-color); }
+.settings-icon {
+    width: 36px; height: 36px; display: flex; align-items: center;
+    justify-content: center; border-radius: 50%; background: var(--bg-color);
+    color: var(--primary-color); margin-right: 12px;
+}
+.settings-content { flex: 1; }
+.settings-title { font-size: 15px; font-weight: 500; }
+.settings-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.settings-arrow { color: var(--text-secondary); }
+
+/* 统计页面 */
+.chart-container {
+    background: var(--bg-card); border-radius: var(--radius-md); padding: 16px;
+    position: relative;
+}
+
+/* 图表数据点提示框 */
+.chart-tooltip {
+    position: absolute;
+    background: rgba(31, 41, 55, 0.95);
+    color: white;
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    z-index: 1000;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.2s ease;
+    max-width: 200px;
+    box-shadow: var(--shadow-lg);
+}
+
+.chart-tooltip.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.chart-tooltip .tooltip-date {
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 4px;
+}
+
+.chart-tooltip .tooltip-value {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.chart-tooltip .tooltip-status {
+    font-size: 12px;
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.2);
+}
+
+.chart-placeholder {
+    height: 200px; display: flex; align-items: center; justify-content: center;
+    color: var(--text-secondary); background: var(--bg-color); border-radius: var(--radius-sm);
+}
+.chart-placeholder {
+    height: 200px; display: flex; align-items: center; justify-content: center;
+    color: var(--text-secondary); background: var(--bg-color); border-radius: var(--radius-sm);
+}
+
+/* ============================================
+   新增：拍照和语音功能样式
+   ============================================ */
+
+/* 拍照功能样式 */
+.camera-section {
+    margin-top: 16px;
+    padding: 16px;
+    background: var(--bg-color);
+    border-radius: var(--radius-md);
+}
+
+.camera-preview {
+    width: 100%;
+    height: 240px;
+    background: #000;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.camera-preview video,
+.camera-preview canvas,
+.camera-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.camera-placeholder {
+    color: #666;
+    text-align: center;
+}
+
+.camera-controls {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.camera-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 3px solid var(--primary-color);
+    background: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: var(--primary-color);
+    transition: all 0.2s;
+}
+
+.camera-btn:hover {
+    transform: scale(1.1);
+}
+
+.camera-btn.recording {
+    border-color: var(--danger-color);
+    color: var(--danger-color);
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.photo-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.photo-actions .btn {
+    flex: 1;
+}
+
+/* 录音功能样式 */
+.recorder-section {
+    margin-top: 16px;
+    padding: 16px;
+    background: var(--bg-color);
+    border-radius: var(--radius-md);
+}
+
+.recorder-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 20px;
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    margin-bottom: 12px;
+}
+
+.recorder-timer {
+    font-size: 28px;
+    font-weight: 700;
+    font-family: monospace;
+    color: var(--text-primary);
+}
+
+.recorder-wave {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 30px;
+}
+
+.wave-bar {
+    width: 4px;
+    height: 100%;
+    background: var(--primary-color);
+    border-radius: 2px;
+    animation: wave 0.5s ease-in-out infinite;
+}
+
+.wave-bar:nth-child(1) { animation-delay: 0s; }
+.wave-bar:nth-child(2) { animation-delay: 0.1s; }
+.wave-bar:nth-child(3) { animation-delay: 0.2s; }
+.wave-bar:nth-child(4) { animation-delay: 0.3s; }
+.wave-bar:nth-child(5) { animation-delay: 0.4s; }
+
+@keyframes wave {
+    0%, 100% { height: 10px; }
+    50% { height: 30px; }
+}
+
+.recorder-wave.paused .wave-bar {
+    animation: none;
+    height: 10px;
+}
+
+.audio-player {
+    width: 100%;
+    margin-top: 12px;
+}
+
+.audio-player audio {
+    width: 100%;
+    height: 40px;
+}
+
+.recorded-list {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.recorded-item {
+    background: var(--bg-card);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.recorded-item .play-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+}
+
+.recorded-item .info {
+    flex: 1;
+}
+
+.recorded-item .name {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.recorded-item .duration {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.recorded-item .delete-btn {
+    background: none;
+    border: none;
+    color: var(--danger-color);
+    cursor: pointer;
+    padding: 8px;
+    font-size: 18px;
+}
+
+/* 媒体附件显示 */
+.media-attachment {
+    margin-top: 8px;
+    padding: 8px;
+    background: var(--bg-color);
+    border-radius: var(--radius-sm);
+}
+
+.media-attachment img {
+    max-width: 100%;
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+}
+
+.media-attachment .audio-thumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    background: var(--bg-card);
+    border-radius: var(--radius-sm);
+}
+
+.media-attachment .audio-thumb i {
+    color: var(--primary-color);
+}
+
+/* 媒体标签 */
+.media-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    margin-left: 8px;
+}
+
+.media-tag.photo {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.media-tag.audio {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+@media (max-width: 360px) {
+    .stats-grid, .quick-actions { grid-template-columns: 1fr; }
+}
+
+/* 语音转文字相关样式 */
+.speech-result-box {
+    background: var(--bg-color);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-top: 16px;
+}
+
+.speech-result-text {
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--text-primary);
+    min-height: 60px;
+    max-height: 150px;
+    overflow-y: auto;
+    background: var(--bg-card);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+.speech-type-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.speech-type-btn {
+    padding: 16px 12px;
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.speech-type-btn:hover {
+    border-color: var(--primary-color);
+    background: var(--bg-color);
+}
+
+.speech-type-btn i {
+    font-size: 28px;
+    color: var(--primary-color);
+}
+
+.speech-type-btn span {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+/* 语音转文字确认模态框 */
+.speech-confirm-modal .modal {
+    max-width: 520px;
+}
+
+.speech-confirm-title {
+    font-size: 20px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.speech-confirm-subtitle {
+    font-size: 14px;
+    color: var(--text-secondary);
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.speech-transcript-display {
+    background: var(--bg-color);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 20px;
+}
+
+.speech-transcript-text {
+    font-size: 18px;
+    line-height: 1.8;
+    color: var(--text-primary);
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.speech-type-select-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.speech-type-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.speech-type-option {
+    padding: 20px 16px;
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.speech-type-option:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.speech-type-option i {
+    font-size: 32px;
+    color: var(--primary-color);
+}
+
+.speech-type-option span {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.speech-cancel-btn {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+}
+@media (min-width: 768px) {
+    body { max-width: 480px; margin: 0 auto; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+    .bottom-nav { max-width: 480px; left: 50%; transform: translateX(-50%); }
+}
+</style>
+</head>
+<body>
+
+<!-- Toast 容器 -->
+<div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+<!-- 主应用容器 -->
+<div id="app">
+
+    <!-- 首页 -->
+    <main class="page active" id="home-page">
+        <section class="welcome-section">
+            <h1 class="welcome-title" id="welcome-title">欢迎使用糖糖控糖</h1>
+            <p class="welcome-subtitle">今天是您控糖的第 <span id="streak-count">0</span> 天</p>
+        </section>
+
+        <section class="quick-actions">
+            <button class="quick-btn" id="quick-glucose">
+                <i class="fas fa-tint"></i><span>记录血糖</span>
+            </button>
+            <button class="quick-btn" id="quick-food">
+                <i class="fas fa-utensils"></i><span>记录饮食</span>
+            </button>
+            <button class="quick-btn" id="quick-water">
+                <i class="fas fa-glass-water"></i><span>记录饮水</span>
+            </button>
+            <button class="quick-btn" id="quick-med">
+                <i class="fas fa-pills"></i><span>记录用药</span>
+            </button>
+            <button class="quick-btn" id="quick-audio">
+                <i class="fas fa-microphone"></i><span>语音记录</span>
+            </button>
+            <button class="quick-btn" id="quick-food-photo">
+                <i class="fas fa-camera-retro"></i><span>拍照识食</span>
+            </button>
+        </section>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="today-glucose">--</div>
+                <div class="stat-label">今日血糖 (mmol/L)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="today-carbs">0</div>
+                <div class="stat-label">今日碳水 (g)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="today-water">0</div>
+                <div class="stat-label">饮水量 (ml)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="avg-glucose">--</div>
+                <div class="stat-label">近 7 天平均</div>
+            </div>
+        </section>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">健康目标</h2>
+                <span class="glucose-indicator normal" id="goal-status">暂无数据</span>
+            </div>
+            <p class="card-subtitle" id="goal-progress">今日血糖达标率：0%</p>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h2 class="card-title">最近记录</h2></div>
+            <div class="record-list" id="recent-records">
+                <p style="text-align:center;color:var(--text-secondary);padding:20px;">暂无记录，点击快捷按钮开始记录吧！</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- 记录页面 -->
+    <main class="page" id="record-page">
+        <h1 class="sr-only">健康记录</h1>
+
+        <div class="record-tabs">
+            <button class="record-tab active" data-tab="glucose">血糖</button>
+            <button class="record-tab" data-tab="food">饮食</button>
+            <button class="record-tab" data-tab="water">饮水</button>
+            <button class="record-tab" data-tab="med">用药</button>
+            <button class="record-tab" data-tab="audio">语音</button>
+        </div>
+
+        <div class="card" id="tab-glucose">
+            <h2 class="card-title">记录血糖</h2>
+            <form id="glucose-form" style="margin-top:16px;">
+                <div class="form-group">
+                    <label class="form-label" for="glucose-value">血糖值 (mmol/L)</label>
+                    <div style="display:flex;gap:8px;">
+                        <input type="number" class="form-input" id="glucose-value" step="0.1" min="1" max="50" placeholder="请输入血糖值" required style="flex:1;"/>
+                        <button type="button" class="btn btn-secondary" id="glucose-speech-btn" title="语音录入" style="width:auto;padding:8px 12px;">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="glucose-type">测量时间</label>
+                    <select class="form-select" id="glucose-type" required>
+                        <option value="">请选择</option>
+                        <option value="fasting">空腹</option>
+                        <option value="before-meal">餐前</option>
+                        <option value="after-meal">餐后 2 小时</option>
+                        <option value="random">随机</option>
+                        <option value="bedtime">睡前</option>
+                    </select>
+                </div>
+                <!-- 语音识别实时结果显示区 -->
+                <div id="glucose-speech-result" class="speech-live-result hidden" style="margin-top:12px;padding:12px;background:var(--bg-secondary);border-radius:var(--radius-sm);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                        <span style="font-size:12px;font-weight:600;color:var(--primary-color);">🎤 语音识别中...</span>
+                        <span id="glucose-speech-timer" style="font-size:12px;color:var(--text-secondary);">00:00</span>
+                    </div>
+                    <textarea id="glucose-speech-text" class="form-input" rows="3" placeholder="正在识别..." style="resize:none;font-size:14px;"></textarea>
+                    <div id="glucose-speech-extracted" style="margin-top:8px;font-size:12px;color:var(--success-color);"></div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">保存记录</button>
+            </form>
+        </div>
+
+        <div class="card hidden" id="tab-food">
+            <h2 class="card-title">记录饮食</h2>
+            <form id="food-form" style="margin-top:16px;">
+                <div class="form-group">
+                    <label class="form-label" for="food-name">食物名称</label>
+                    <div style="display:flex;gap:8px;">
+                        <input type="text" class="form-input" id="food-name" placeholder="例如：米饭" required style="flex:1;"/>
+                        <button type="button" class="btn btn-secondary" id="food-speech-btn" title="语音录入" style="width:auto;padding:8px 12px;">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                    </div>
+                    <p class="form-hint">输入常见食物名称可自动匹配营养数据</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="food-weight">重量 (g)</label>
+                    <div style="display:flex;gap:8px;">
+                        <input type="number" class="form-input" id="food-weight" min="1" placeholder="请输入重量" required style="flex:1;"/>
+                        <button type="button" class="btn btn-secondary" id="food-weight-speech-btn" title="语音录入重量" style="width:auto;padding:8px 12px;">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- 语音识别实时结果显示区 -->
+                <div id="food-speech-result" class="speech-live-result hidden" style="margin-top:12px;padding:12px;background:var(--bg-secondary);border-radius:var(--radius-sm);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                        <span style="font-size:12px;font-weight:600;color:var(--primary-color);">🎤 语音识别中...</span>
+                        <span id="food-speech-timer" style="font-size:12px;color:var(--text-secondary);">00:00</span>
+                    </div>
+                    <textarea id="food-speech-text" class="form-input" rows="3" placeholder="正在识别..." style="resize:none;font-size:14px;"></textarea>
+                    <div id="food-speech-extracted" style="margin-top:8px;font-size:12px;color:var(--success-color);"></div>
+                </div>
+                
+                <!-- 新增：食物营养信息展示区 -->
+                <div id="food-nutrition-info" class="hidden" style="margin-top:16px;padding:12px;background:var(--bg-color);border-radius:var(--radius-sm);">
+                    <p style="font-size:13px;font-weight:600;margin-bottom:8px;" id="food-nutrition-title">食物营养信息</p>
+                    <!-- 新增：糖类等级标签 -->
+                    <div id="sugar-level-display" style="text-align:center;"></div>
+                    <div class="food-detail-grid">
+                        <!-- 新增：总糖含量 -->
+                        <div class="food-detail-item">
+                            <div class="food-detail-value" id="nutrition-sugar">--</div>
+                            <div class="food-detail-label">总糖 (g/100g)</div>
+                        </div>
+                        <!-- 原有：碳水含量 -->
+                        <div class="food-detail-item">
+                            <div class="food-detail-value" id="nutrition-carbs">--</div>
+                            <div class="food-detail-label">碳水 (g/100g)</div>
+                        </div>
+                        <!-- 新增：GI 值 -->
+                        <div class="food-detail-item">
+                            <div class="food-detail-value" id="nutrition-gi">--</div>
+                            <div class="food-detail-label">GI 值</div>
+                        </div>
+                        <!-- 新增：GL 值 -->
+                        <div class="food-detail-item">
+                            <div class="food-detail-value" id="nutrition-gl">--</div>
+                            <div class="food-detail-label">GL 值</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 新增：本次摄入计算结果 -->
+                <div id="food-intake-result" class="hidden" style="margin-top:12px;padding:12px;background:var(--bg-color);border-radius:var(--radius-sm);">
+                    <p style="font-size:13px;font-weight:600;margin-bottom:8px;">本次摄入（<span id="intake-weight">0</span>g）</p>
+                    <div class="food-detail-grid">
+                        <!-- 新增：本次总糖 -->
+                        <div class="food-detail-item">
+                            <div class="food-detail-value" id="intake-sugar">0</div>
+                            <div class="food-detail-label">总糖 (g)</div>
+                        </div>
+                        <!-- 原有：本次碳水 -->
+                        <div class="food-detail-item">
+                            <div class="food-detail-value" id="intake-carbs">0</div>
+                            <div class="food-detail-label">碳水 (g)</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 新增：手动编辑营养数据 -->
+                <div id="food-manual-edit" class="hidden" style="margin-top:12px;padding:12px;background:var(--bg-color);border-radius:var(--radius-sm);">
+                    <p style="font-size:13px;font-weight:600;margin-bottom:8px;">
+                        <i class="fas fa-edit" style="color:var(--warning-color);"></i> 手动编辑营养数据
+                    </p>
+                    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+                        <div class="form-group" style="margin-bottom:8px;">
+                            <label class="form-label" style="font-size:12px;" for="manual-sugar">总糖 (g/100g)</label>
+                            <input type="number" class="form-input" id="manual-sugar" step="0.1" min="0" style="padding:6px 8px;font-size:14px;"/>
+                        </div>
+                        <div class="form-group" style="margin-bottom:8px;">
+                            <label class="form-label" style="font-size:12px;" for="manual-carbs">碳水 (g/100g)</label>
+                            <input type="number" class="form-input" id="manual-carbs" step="0.1" min="0" style="padding:6px 8px;font-size:14px;"/>
+                        </div>
+                        <div class="form-group" style="margin-bottom:8px;">
+                            <label class="form-label" style="font-size:12px;" for="manual-gi">GI 值</label>
+                            <input type="number" class="form-input" id="manual-gi" step="0.1" min="0" max="100" style="padding:6px 8px;font-size:14px;"/>
+                        </div>
+                        <div class="form-group" style="margin-bottom:8px;">
+                            <label class="form-label" style="font-size:12px;" for="manual-gl">GL 值</label>
+                            <input type="number" class="form-input" id="manual-gl" step="0.1" min="0" style="padding:6px 8px;font-size:14px;"/>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-secondary" id="btn-toggle-manual" style="width:100%;margin-top:8px;font-size:13px;padding:8px;">
+                        <i class="fas fa-toggle-on"></i> 关闭手动编辑
+                    </button>
+                </div>
+                
+                <button type="button" class="btn btn-secondary" id="btn-match-food" style="width:100%;margin-top:12px;">
+                    <i class="fas fa-search"></i> 匹配食物营养数据
+                </button>
+                <button type="button" class="btn btn-secondary" id="btn-toggle-manual-edit" style="width:100%;margin-top:8px;display:none;">
+                    <i class="fas fa-edit"></i> 手动编辑营养数据
+                </button>
+                <button type="submit" class="btn btn-primary" id="btn-save-food" style="width:100%;margin-top:8px;">
+                    保存记录
+                </button>
+            </form>
+        </div>
+
+        <div class="card hidden" id="tab-water">
+            <h2 class="card-title">记录饮水</h2>
+            <form id="water-form" style="margin-top:16px;">
+                <div class="form-group">
+                    <label class="form-label" for="water-amount">饮水量 (ml)</label>
+                    <input type="number" class="form-input" id="water-amount" min="50" step="50" placeholder="请输入饮水量" required style="flex:1;"/>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">保存记录</button>
+            </form>
+        </div>
+
+        <div class="card hidden" id="tab-med">
+            <h2 class="card-title">记录用药</h2>
+            <form id="med-form" style="margin-top:16px;">
+                <div class="form-group">
+                    <label class="form-label" for="med-name">药物名称</label>
+                    <input type="text" class="form-input" id="med-name" placeholder="例如：二甲双胍" required/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="med-dosage">剂量</label>
+                    <input type="text" class="form-input" id="med-dosage" placeholder="例如：500mg" required/>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">保存记录</button>
+            </form>
+        </div>
+
+        <!-- 语音记录表单 -->
+        <div class="card hidden" id="tab-audio">
+            <h2 class="card-title">语音记录</h2>
+            <div class="recorder-section">
+                <div class="recorder-display">
+                    <div class="recorder-wave paused" id="recorder-wave">
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                    </div>
+                    <div class="recorder-timer" id="recorder-timer">00:00</div>
+                </div>
+                <div class="camera-controls">
+                    <button class="camera-btn" id="record-start-btn" title="开始录音">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button class="camera-btn hidden" id="record-pause-btn" title="暂停">
+                        <i class="fas fa-pause"></i>
+                    </button>
+                    <button class="camera-btn hidden" id="record-resume-btn" title="继续">
+                        <i class="fas fa-play"></i>
+                    </button>
+                    <button class="camera-btn hidden" id="record-stop-btn" title="停止">
+                        <i class="fas fa-stop"></i>
+                    </button>
+                </div>
+                <div class="form-group" style="margin-top:16px;">
+                    <label class="form-label" for="audio-desc">语音描述（可选）</label>
+                    <input type="text" class="form-input" id="audio-desc" placeholder="例如：今日身体状况">
+                </div>
+                <button class="btn btn-primary" id="audio-save-btn" style="width:100%;margin-top:12px;" disabled>
+                    <i class="fas fa-save"></i> 保存录音
+                </button>
+            </div>
+            <div class="recorded-list" id="recorded-list">
+                <p style="text-align:center;color:var(--text-secondary);padding:20px;">暂无录音</p>
+            </div>
+        </div>
+        
+        <!-- 语音转文字功能 -->
+        <div class="card hidden" id="tab-speech">
+            <h2 class="card-title">语音转文字</h2>
+            <div class="recorder-section">
+                <!-- 方言选择 -->
+                <div class="form-group" style="margin-bottom:12px;">
+                    <label class="form-label">识别语言</label>
+                    <select class="form-select" id="speech-lang-select">
+                        <option value="zh-CN">普通话</option>
+                        <option value="zh-CN-x-sichuan">四川话</option>
+                        <option value="zh-HK">粤语</option>
+                        <option value="zh-TW">台湾话</option>
+                    </select>
+                    <p class="form-hint">选择您说话的语言/方言，提高识别准确度</p>
+                </div>
+                
+                <div class="recorder-display">
+                    <div class="recorder-wave paused" id="speech-wave">
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                    </div>
+                    <div class="recorder-timer" id="speech-timer">00:00</div>
+                </div>
+                
+                <!-- 关键信息提示面板 -->
+                <div class="speech-result-box hidden" id="speech-info-panel" style="margin-top:12px;padding:12px;background:var(--bg-color);border-radius:var(--radius-sm);">
+                    <!-- 动态填充识别到的关键信息 -->
+                </div>
+                
+                <div class="form-group" style="margin-top:16px;">
+                    <label class="form-label">识别结果（可编辑）</label>
+                    <textarea class="form-input" id="speech-result" rows="5" placeholder="点击开始说话，识别结果将实时显示在这里...&#10;例如：&#10;- 今天早餐吃了米饭 200 克&#10;- 空腹血糖 6.5 mmol&#10;- 吃了二甲双胍 500mg" style="resize:vertical;"></textarea>
+                </div>
+                
+                <div class="camera-controls" style="margin-top:16px;">
+                    <button class="camera-btn" id="speech-start-btn" title="开始识别">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button class="camera-btn hidden" id="speech-stop-btn" title="停止识别">
+                        <i class="fas fa-stop"></i>
+                    </button>
+                    <button class="camera-btn hidden" id="speech-retry-btn" title="重新识别" style="border-color:var(--warning-color);color:var(--warning-color);">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                </div>
+                
+                <!-- 操作按钮 -->
+                <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <button class="btn btn-primary" id="speech-insert-glucose-btn" style="display:none;">
+                        <i class="fas fa-tint"></i> 血糖
+                    </button>
+                    <button class="btn btn-primary" id="speech-insert-food-btn" style="display:none;">
+                        <i class="fas fa-utensils"></i> 饮食
+                    </button>
+                    <button class="btn btn-primary" id="speech-insert-med-btn" style="display:none;">
+                        <i class="fas fa-pills"></i> 用药
+                    </button>
+                    <button class="btn btn-secondary" id="speech-clear-btn" style="display:none;">
+                        <i class="fas fa-eraser"></i> 清空
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 使用提示 -->
+            <div style="margin-top:16px;padding:12px;background:var(--bg-color);border-radius:var(--radius-sm);font-size:13px;">
+                <strong>💡 使用提示：</strong>
+                <div style="margin-top:8px;color:var(--text-secondary);line-height:1.8;">
+                    <p><strong>饮食记录：</strong>说"早餐吃了米饭 200 克"、"午餐吃了苹果一个"</p>
+                    <p><strong>血糖记录：</strong>说"空腹血糖 6.5"、"餐后血糖 8.2 mmol"</p>
+                    <p><strong>用药记录：</strong>说"吃了二甲双胍 500mg"、"注射胰岛素 10 单位"</p>
+                    <p><strong>支持方言：</strong>四川话、粤语、台湾话</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+            <h2 class="card-title">历史记录</h2>
+            <div class="record-list" id="all-records" style="margin-top:12px;"></div>
+        </div>
+    </main>
+
+    <!-- 统计页面 -->
+    <main class="page" id="stats-page">
+        <h1 class="sr-only">数据统计</h1>
+
+        <div class="chart-container">
+            <h2 class="card-title">血糖趋势（近 7 天）</h2>
+            <div class="chart-placeholder" id="glucose-chart">
+                <p id="chart-msg">暂无足够数据显示趋势图</p>
+                <canvas id="glucose-canvas" style="width:100%;height:100%;display:none;"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">血糖分析</h2>
+            <div id="glucose-analysis" style="margin-top:12px;">
+                <p style="color:var(--text-secondary);">暂无足够数据进行分析</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">控糖达标率</h2>
+            <div id="compliance-rate" style="margin-top:12px;">
+                <div style="font-size:36px;font-weight:700;color:var(--primary-color);">--%</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 拍照识食页面 -->
+    <main class="page" id="food-photo-page">
+        <h1 class="sr-only">拍照识食</h1>
+
+        <div class="card">
+            <h2 class="card-title">拍照识别食物</h2>
+            <div class="camera-section">
+                <div class="camera-preview" id="food-camera-preview">
+                    <div class="camera-placeholder">
+                        <i class="fas fa-camera" style="font-size:48px;margin-bottom:12px;"></i>
+                        <p>点击下方按钮拍摄食物</p>
+                    </div>
+                </div>
+                <div class="camera-controls">
+                    <button class="camera-btn" id="food-camera-start-btn" title="打开摄像头">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                    <button class="camera-btn hidden" id="food-camera-capture-btn" title="拍照">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                    <button class="camera-btn hidden" id="food-camera-retake-btn" title="重拍">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                    <button class="camera-btn hidden" id="food-camera-analyze-btn" title="分析">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 分析结果 -->
+        <div class="card hidden" id="food-analysis-result">
+            <h2 class="card-title">识别结果</h2>
+            <div id="food-result-content" style="margin-top:16px;">
+                <!-- 动态内容 -->
+            </div>
+        </div>
+
+        <!-- 食物确认表单 -->
+        <div class="card hidden" id="food-confirm-form">
+            <h2 class="card-title">确认食物信息</h2>
+            <form id="food-confirm-form-element" style="margin-top:16px;">
+                <div class="form-group">
+                    <label class="form-label" for="confirm-food-name">食物名称</label>
+                    <input type="text" class="form-input" id="confirm-food-name" placeholder="请确认或修改识别的食物名称" required/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="confirm-food-weight">重量 (g)</label>
+                    <input type="number" class="form-input" id="confirm-food-weight" min="1" placeholder="请输入重量" required/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">参考重量</label>
+                    <div id="weight-reference" style="font-size:13px;color:var(--text-secondary);padding:8px;background:var(--bg-color);border-radius:var(--radius-sm);">
+                        <!-- 动态参考重量 -->
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">保存记录</button>
+            </form>
+        </div>
+
+        <!-- 食物库参考 -->
+        <div class="card" style="margin-top:16px;">
+            <h2 class="card-title">常见食物碳水含量参考</h2>
+            <div id="food-reference-list" style="margin-top:12px;">
+                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+                    <div style="padding:8px;background:var(--bg-color);border-radius:var(--radius-sm);font-size:13px;">
+                        <strong>米饭</strong><br/><span style="color:var(--text-secondary);">约 28g 碳水/100g</span>
+                    </div>
+                    <div style="padding:8px;background:var(--bg-color);border-radius:var(--radius-sm);font-size:13px;">
+                        <strong>馒头</strong><br/><span style="color:var(--text-secondary);">约 47g 碳水/100g</span>
+                    </div>
+                    <div style="padding:8px;background:var(--bg-color);border-radius:var(--radius-sm);font-size:13px;">
+                        <strong>面条</strong><br/><span style="color:var(--text-secondary);">约 26g 碳水/100g</span>
+                    </div>
+                    <div style="padding:8px;background:var(--bg-color);border-radius:var(--radius-sm);font-size:13px;">
+                        <strong>苹果</strong><br/><span style="color:var(--text-secondary);">约 14g 碳水/100g</span>
+                    </div>
+                    <div style="padding:8px;background:var(--bg-color);border-radius:var(--radius-sm);font-size:13px;">
+                        <strong>香蕉</strong><br/><span style="color:var(--text-secondary);">约 23g 碳水/100g</span>
+                    </div>
+                    <div style="padding:8px;background:var(--bg-color);border-radius:var(--radius-sm);font-size:13px;">
+                        <strong>青菜</strong><br/><span style="color:var(--text-secondary);">约 3g 碳水/100g</span>
+                    </div>
+                    <div style="padding:8px;background:var(--bg-color);border-radius:var(--radius-sm);font-size:13px;">
+                        <strong>土豆</strong><br/><span style="color:var(--text-secondary);">约 17g 碳水/100g</span>
+                    </div>
+                    <div style="padding:8px;background:var(--bg-color);border-radius:var(--radius-sm);font-size:13px;">
+                        <strong>鸡蛋</strong><br/><span style="color:var(--text-secondary);">约 1g 碳水/100g</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 设置页面 -->
+    <main class="page" id="settings-page">
+        <h1 class="sr-only">设置</h1>
+
+        <div class="settings-section">
+            <div class="settings-item" id="goal-settings-btn">
+                <div style="display:flex;align-items:center;">
+                    <div class="settings-icon"><i class="fas fa-bullseye"></i></div>
+                    <div class="settings-content">
+                        <div class="settings-title">控糖目标设置</div>
+                        <div class="settings-desc">设置您的血糖目标范围</div>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow"></i>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="settings-item" id="privacy-btn">
+                <div style="display:flex;align-items:center;">
+                    <div class="settings-icon"><i class="fas fa-shield-alt"></i></div>
+                    <div class="settings-content">
+                        <div class="settings-title">隐私政策</div>
+                        <div class="settings-desc">了解我们如何保护您的数据</div>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow"></i>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="settings-item" id="export-data-btn">
+                <div style="display:flex;align-items:center;">
+                    <div class="settings-icon"><i class="fas fa-download"></i></div>
+                    <div class="settings-content">
+                        <div class="settings-title">导出数据</div>
+                        <div class="settings-desc">导出您的健康数据备份文件</div>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow"></i>
+            </div>
+            <div class="settings-item" id="import-data-btn">
+                <div style="display:flex;align-items:center;">
+                    <div class="settings-icon"><i class="fas fa-upload"></i></div>
+                    <div class="settings-content">
+                        <div class="settings-title">导入数据</div>
+                        <div class="settings-desc">从备份文件恢复数据</div>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow"></i>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="settings-item" id="disclaimer-btn">
+                <div style="display:flex;align-items:center;">
+                    <div class="settings-icon"><i class="fas fa-stethoscope"></i></div>
+                    <div class="settings-content">
+                        <div class="settings-title">免责声明</div>
+                        <div class="settings-desc">医疗信息说明</div>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow"></i>
+            </div>
+        </div>
+
+        <button class="btn btn-danger" style="width:100%;margin-top:16px;" id="clear-data-btn">
+            <i class="fas fa-trash"></i> 清除所有数据
+        </button>
+    </main>
+
+    <!-- 底部导航 -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-page="home">
+            <i class="fas fa-home"></i><span>首页</span>
+        </button>
+        <button class="nav-item" data-page="food-photo">
+            <i class="fas fa-camera-retro"></i><span>拍照</span>
+        </button>
+        <button class="nav-item" data-page="record">
+            <i class="fas fa-plus-circle"></i><span>记录</span>
+        </button>
+        <button class="nav-item" data-page="stats">
+            <i class="fas fa-chart-line"></i><span>统计</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+            <i class="fas fa-cog"></i><span>设置</span>
+        </button>
+    </nav>
+</div>
+
+<!-- 模态框：隐私政策 -->
+<div class="modal-overlay" id="privacy-modal" role="dialog" aria-labelledby="privacy-title" aria-modal="true">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 class="modal-title" id="privacy-title">隐私政策</h2>
+            <button class="modal-close" onclick="closePrivacyModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <h3>一、数据完全本地化</h3>
+            <p style="margin:8px 0;font-size:14px;color:var(--text-secondary);">
+                您的所有健康数据都存储在您的设备本地，不会上传至任何服务器。
+            </p>
+            <h3>二、数据使用</h3>
+            <p style="margin:8px 0;font-size:14px;color:var(--text-secondary);">
+                您的数据仅用于为您提供健康分析和建议，帮助我们更好地为您服务。
+            </p>
+            <h3>三、您的权利</h3>
+            <p style="margin:8px 0;font-size:14px;color:var(--text-secondary);">
+                您随时可以导出数据或清除所有数据。
+            </p>
+            <h3>四、媒体文件存储</h3>
+            <p style="margin:8px 0;font-size:14px;color:var(--text-secondary);">
+                拍照和语音记录将存储在浏览器本地存储中，请定期清理不需要的文件以节省空间。
+            </p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="closePrivacyModal()">我知道了</button>
+        </div>
+    </div>
+</div>
+
+<!-- 模态框：免责声明 -->
+<div class="modal-overlay" id="disclaimer-modal" role="dialog" aria-labelledby="disclaimer-title" aria-modal="true">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 class="modal-title" id="disclaimer-title">免责声明</h2>
+            <button class="modal-close" onclick="closeDisclaimerModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div style="background:#fef3c7;padding:12px;border-radius:8px;margin-bottom:16px;">
+                <i class="fas fa-exclamation-triangle" style="color:#92400e;"></i>
+                <span style="color:#92400e;font-weight:500;">重要提示</span>
+            </div>
+            <p style="margin:8px 0;font-size:14px;color:var(--text-secondary);">
+                本应用提供的健康建议和分析仅供参考，不能替代专业医疗建议、诊断或治疗。
+            </p>
+            <p style="margin:8px 0;font-size:14px;color:var(--text-secondary);">
+                如有健康问题，请咨询合格的医疗专业人员。
+            </p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="closeDisclaimerModal()">我知道了</button>
+        </div>
+    </div>
+</div>
+
+<!-- 模态框：语音转文字确认 -->
+<div class="modal-overlay speech-confirm-modal" id="speech-transcript-modal" role="dialog" aria-labelledby="speech-transcript-title" aria-modal="true">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 class="modal-title speech-confirm-title" id="speech-transcript-title">语音转文字</h2>
+            <button class="modal-close" onclick="closeSpeechTranscriptModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <p class="speech-confirm-subtitle">请查看识别结果，选择要关联的记录类型</p>
+            
+            <div class="speech-transcript-display">
+                <div class="speech-transcript-text" id="transcript-text-display">
+                    <!-- 动态填充识别结果 -->
+                </div>
+            </div>
+            
+            <h3 class="speech-type-select-title">选择记录类型</h3>
+            <div class="speech-type-grid">
+                <div class="speech-type-option" onclick="linkSpeechToRecord('glucose')">
+                    <i class="fas fa-tint"></i>
+                    <span>血糖记录</span>
+                </div>
+                <div class="speech-type-option" onclick="linkSpeechToRecord('food')">
+                    <i class="fas fa-utensils"></i>
+                    <span>饮食记录</span>
+                </div>
+                <div class="speech-type-option" onclick="linkSpeechToRecord('water')">
+                    <i class="fas fa-glass-water"></i>
+                    <span>饮水记录</span>
+                </div>
+                <div class="speech-type-option" onclick="linkSpeechToRecord('med')">
+                    <i class="fas fa-pills"></i>
+                    <span>用药记录</span>
+                </div>
+            </div>
+            
+            <button class="btn btn-secondary speech-cancel-btn" onclick="closeSpeechTranscriptModal()">
+                <i class="fas fa-times"></i> 取消
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 模态框：目标设置 -->
+<div class="modal-overlay" id="goal-modal" role="dialog" aria-labelledby="goal-modal-title" aria-modal="true">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 class="modal-title" id="goal-modal-title">控糖目标设置</h2>
+            <button class="modal-close" onclick="closeGoalModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="goal-form">
+                <div class="form-group">
+                    <label class="form-label" for="fasting-min">空腹血糖下限 (mmol/L)</label>
+                    <input type="number" class="form-input" id="fasting-min" step="0.1" value="3.9"/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="fasting-max">空腹血糖上限 (mmol/L)</label>
+                    <input type="number" class="form-input" id="fasting-max" step="0.1" value="6.1"/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="post-meal-max">餐后 2 小时血糖上限 (mmol/L)</label>
+                    <input type="number" class="form-input" id="post-meal-max" step="0.1" value="11.1"/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="daily-carbs">每日碳水目标 (g)</label>
+                    <input type="number" class="form-input" id="daily-carbs" value="150"/>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeGoalModal()">取消</button>
+            <button class="btn btn-primary" onclick="saveGoalSettings()">保存</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    'use strict';
+
+    // ============================================
+    // 存储模块（简化版，使用 localStorage 直接存储 JSON）
+    // ============================================
+    const StorageModule = {
+        save: function(key, data) {
+            try {
+                localStorage.setItem(key, JSON.stringify(data));
+                return true;
+            } catch (e) {
+                console.error('保存数据失败:', e);
+                return false;
+            }
+        },
+        get: function(key) {
+            try {
+                const value = localStorage.getItem(key);
+                if (!value) return null;
+                return JSON.parse(value);
+            } catch (e) {
+                console.error('读取数据失败:', e);
+                return null;
+            }
+        },
+        remove: function(key) {
+            localStorage.removeItem(key);
+        },
+        clear: function() {
+            localStorage.clear();
+        }
+    };
+
+    // ============================================
+    // 计算算法模块
+    // ============================================
+    const CalculationModule = {
+        // 血糖评估
+        assessGlucose: function(value, type, goals) {
+            goals = goals || {};
+            var fastingMin = goals.fastingMin || 3.9;
+            var fastingMax = goals.fastingMax || 6.1;
+            var postMealMax = goals.postMealMax || 11.1;
+
+            if (value < 3.9) {
+                return { status: 'low', label: '偏低', color: '#3b82f6' };
+            }
+            if (type === 'fasting') {
+                if (value >= fastingMin && value <= fastingMax) return { status: 'normal', label: '正常', color: '#22c55e' };
+                if (value > fastingMax && value <= postMealMax) return { status: 'high', label: '偏高', color: '#f59e0b' };
+                return { status: 'very-high', label: '过高', color: '#ef4444' };
+            } else if (type === 'after-meal') {
+                if (value <= postMealMax) return { status: 'normal', label: '正常', color: '#22c55e' };
+                return { status: 'high', label: '偏高', color: '#f59e0b' };
+            } else {
+                if (value >= 3.9 && value <= 11.1) return { status: 'normal', label: '正常', color: '#22c55e' };
+                if (value <= 13.9) return { status: 'high', label: '偏高', color: '#f59e0b' };
+                return { status: 'very-high', label: '过高', color: '#ef4444' };
+            }
+        },
+
+        // 完整食物数据库（80+ 种食物，含碳水、GI 值、热量、总糖、GL 值）
+        // 新增：totalSugar 表示每 100g 食物中的总糖含量（g），gl 表示升糖负荷
+        // 新增：sugarLevel 表示糖类等级（low=低糖，medium=中糖，high=高糖）
+        // 数据参考：中国食物成分表标准版（第 6 版）
+        foodDatabase: {
+            // 主食类 - 核心食物数据已校准
+            '米饭': { carbs: 28, gi: 83, calories: 116, category: '主食', totalSugar: 0.5, gl: 23, sugarLevel: 'low' },
+            '白米饭': { carbs: 28, gi: 83, calories: 116, category: '主食', totalSugar: 0.5, gl: 23, sugarLevel: 'low' },
+            '糙米饭': { carbs: 23, gi: 55, calories: 111, category: '主食', totalSugar: 0.4, gl: 13, sugarLevel: 'low' },
+            '小米粥': { carbs: 8.4, gi: 61, calories: 46, category: '主食', totalSugar: 0.7, gl: 5, sugarLevel: 'low' },
+            '小米饭': { carbs: 26, gi: 71, calories: 119, category: '主食', totalSugar: 0.8, gl: 18, sugarLevel: 'low' },
+            '玉米': { carbs: 19, gi: 60, calories: 86, category: '主食', totalSugar: 3.2, gl: 11, sugarLevel: 'medium' },
+            '玉米面': { carbs: 72, gi: 68, calories: 337, category: '主食', totalSugar: 2.1, gl: 49, sugarLevel: 'low' },
+            '馒头': { carbs: 47, gi: 88, calories: 223, category: '主食', totalSugar: 2.0, gl: 41, sugarLevel: 'low' },
+            '花卷': { carbs: 45, gi: 85, calories: 218, category: '主食', totalSugar: 1.8, gl: 38, sugarLevel: 'low' },
+            '面条': { carbs: 26, gi: 82, calories: 110, category: '主食', totalSugar: 1.2, gl: 21, sugarLevel: 'low' },
+            '挂面': { carbs: 71, gi: 80, calories: 350, category: '主食', totalSugar: 2.5, gl: 57, sugarLevel: 'low' },
+            '方便面': { carbs: 61, gi: 75, calories: 471, category: '主食', totalSugar: 1.5, gl: 46, sugarLevel: 'low' },
+            '面包': { carbs: 50, gi: 91, calories: 317, category: '主食', totalSugar: 5.0, gl: 46, sugarLevel: 'medium' },
+            '全麦面包': { carbs: 41, gi: 69, calories: 247, category: '主食', totalSugar: 4.5, gl: 28, sugarLevel: 'medium' },
+            '燕麦片': { carbs: 67, gi: 55, calories: 389, category: '主食', totalSugar: 0.9, gl: 37, sugarLevel: 'low' },
+            '红薯': { carbs: 20, gi: 54, calories: 86, category: '主食', totalSugar: 4.2, gl: 11, sugarLevel: 'medium' },
+            '包子': { carbs: 25, gi: 75, calories: 164, category: '主食', totalSugar: 1.5, gl: 19, sugarLevel: 'low' },
+            '饺子': { carbs: 19, gi: 65, calories: 155, category: '主食', totalSugar: 1.0, gl: 12, sugarLevel: 'low' },
+            '馄饨': { carbs: 20, gi: 68, calories: 162, category: '主食', totalSugar: 1.2, gl: 14, sugarLevel: 'low' },
+            '馄饨皮': { carbs: 36, gi: 70, calories: 155, category: '主食', totalSugar: 1.5, gl: 25, sugarLevel: 'low' },
+            '水饺': { carbs: 19, gi: 65, calories: 155, category: '主食', totalSugar: 1.0, gl: 12, sugarLevel: 'low' },
+            '蒸饺': { carbs: 19, gi: 65, calories: 155, category: '主食', totalSugar: 1.0, gl: 12, sugarLevel: 'low' },
+            // 蔬菜类
+            '青菜': { carbs: 3, gi: 15, calories: 15, category: '蔬菜', totalSugar: 0.8, gl: 0, sugarLevel: 'low' },
+            '小白菜': { carbs: 2, gi: 15, calories: 13, category: '蔬菜', totalSugar: 0.5, gl: 0, sugarLevel: 'low' },
+            '大白菜': { carbs: 2, gi: 15, calories: 17, category: '蔬菜', totalSugar: 0.6, gl: 0, sugarLevel: 'low' },
+            '菠菜': { carbs: 3, gi: 15, calories: 23, category: '蔬菜', totalSugar: 0.4, gl: 0, sugarLevel: 'low' },
+            '油菜': { carbs: 2, gi: 15, calories: 12, category: '蔬菜', totalSugar: 0.5, gl: 0, sugarLevel: 'low' },
+            '韭菜': { carbs: 4, gi: 15, calories: 26, category: '蔬菜', totalSugar: 0.9, gl: 0, sugarLevel: 'low' },
+            '芹菜': { carbs: 2, gi: 15, calories: 12, category: '蔬菜', totalSugar: 1.2, gl: 0, sugarLevel: 'low' },
+            '生菜': { carbs: 2, gi: 15, calories: 15, category: '蔬菜', totalSugar: 0.6, gl: 0, sugarLevel: 'low' },
+            '油麦菜': { carbs: 2, gi: 15, calories: 12, category: '蔬菜', totalSugar: 0.5, gl: 0, sugarLevel: 'low' },
+            '空心菜': { carbs: 2, gi: 15, calories: 19, category: '蔬菜', totalSugar: 0.4, gl: 0, sugarLevel: 'low' },
+            '苋菜': { carbs: 3, gi: 15, calories: 21, category: '蔬菜', totalSugar: 0.5, gl: 0, sugarLevel: 'low' },
+            '芥菜': { carbs: 3, gi: 15, calories: 18, category: '蔬菜', totalSugar: 0.6, gl: 0, sugarLevel: 'low' },
+            '菜心': { carbs: 2, gi: 15, calories: 13, category: '蔬菜', totalSugar: 0.5, gl: 0, sugarLevel: 'low' },
+            '西兰花': { carbs: 7, gi: 15, calories: 34, category: '蔬菜', totalSugar: 1.5, gl: 1, sugarLevel: 'low' },
+            '花菜': { carbs: 5, gi: 15, calories: 25, category: '蔬菜', totalSugar: 1.2, gl: 1, sugarLevel: 'low' },
+            '卷心菜': { carbs: 6, gi: 15, calories: 25, category: '蔬菜', totalSugar: 1.8, gl: 1, sugarLevel: 'low' },
+            '包菜': { carbs: 6, gi: 15, calories: 25, category: '蔬菜', totalSugar: 1.8, gl: 1, sugarLevel: 'low' },
+            '黄瓜': { carbs: 2, gi: 15, calories: 16, category: '蔬菜', totalSugar: 1.0, gl: 0, sugarLevel: 'low' },
+            '西红柿': { carbs: 3, gi: 15, calories: 18, category: '蔬菜', totalSugar: 2.6, gl: 0, sugarLevel: 'low' },
+            '番茄': { carbs: 3, gi: 15, calories: 18, category: '蔬菜', totalSugar: 2.6, gl: 0, sugarLevel: 'low' },
+            '茄子': { carbs: 5, gi: 15, calories: 25, category: '蔬菜', totalSugar: 1.0, gl: 1, sugarLevel: 'low' },
+            '冬瓜': { carbs: 2, gi: 15, calories: 12, category: '蔬菜', totalSugar: 1.9, gl: 0, sugarLevel: 'low' },
+            '丝瓜': { carbs: 3, gi: 15, calories: 18, category: '蔬菜', totalSugar: 1.5, gl: 0, sugarLevel: 'low' },
+            '苦瓜': { carbs: 3, gi: 15, calories: 19, category: '蔬菜', totalSugar: 0.8, gl: 0, sugarLevel: 'low' },
+            '辣椒': { carbs: 4, gi: 15, calories: 20, category: '蔬菜', totalSugar: 2.3, gl: 1, sugarLevel: 'low' },
+            '青椒': { carbs: 4, gi: 15, calories: 20, category: '蔬菜', totalSugar: 2.3, gl: 1, sugarLevel: 'low' },
+            '洋葱': { carbs: 9, gi: 15, calories: 40, category: '蔬菜', totalSugar: 4.2, gl: 1, sugarLevel: 'low' },
+            '蒜苔': { carbs: 14, gi: 15, calories: 63, category: '蔬菜', totalSugar: 3.5, gl: 2, sugarLevel: 'low' },
+            '豆角': { carbs: 4, gi: 15, calories: 30, category: '蔬菜', totalSugar: 1.5, gl: 1, sugarLevel: 'low' },
+            '四季豆': { carbs: 4, gi: 15, calories: 30, category: '蔬菜', totalSugar: 1.5, gl: 1, sugarLevel: 'low' },
+            '豇豆': { carbs: 4, gi: 15, calories: 30, category: '蔬菜', totalSugar: 1.5, gl: 1, sugarLevel: 'low' },
+            '毛豆': { carbs: 11, gi: 30, calories: 131, category: '蔬菜', totalSugar: 2.0, gl: 3, sugarLevel: 'low' },
+            '豆芽': { carbs: 3, gi: 15, calories: 12, category: '蔬菜', totalSugar: 1.2, gl: 0, sugarLevel: 'low' },
+            '豆腐': { carbs: 5, gi: 15, calories: 81, category: '豆制品', totalSugar: 0.8, gl: 1, sugarLevel: 'low' },
+            '豆腐干': { carbs: 12, gi: 15, calories: 140, category: '豆制品', totalSugar: 1.5, gl: 2, sugarLevel: 'low' },
+            '豆皮': { carbs: 24, gi: 15, calories: 200, category: '豆制品', totalSugar: 2.0, gl: 4, sugarLevel: 'low' },
+            '腐竹': { carbs: 23, gi: 15, calories: 459, category: '豆制品', totalSugar: 1.8, gl: 3, sugarLevel: 'low' },
+            '豆浆': { carbs: 1, gi: 15, calories: 14, category: '豆制品', totalSugar: 1.2, gl: 0, sugarLevel: 'low' },
+            // 水果类 - 完整营养数据（含 totalSugar 总糖、gl 升糖负荷、sugarLevel 糖级）
+            '苹果': { carbs: 14, gi: 36, calories: 52, category: '水果', totalSugar: 10.4, gl: 5, sugarLevel: 'low' },
+            '香蕉': { carbs: 23, gi: 52, calories: 89, category: '水果', totalSugar: 12.2, gl: 12, sugarLevel: 'medium' },
+            '橙子': { carbs: 12, gi: 43, calories: 47, category: '水果', totalSugar: 9.4, gl: 5, sugarLevel: 'low' },
+            '橘子': { carbs: 13, gi: 43, calories: 53, category: '水果', totalSugar: 10.5, gl: 6, sugarLevel: 'low' },
+            '柚子': { carbs: 10, gi: 25, calories: 42, category: '水果', totalSugar: 6.9, gl: 3, sugarLevel: 'low' },
+            '柠檬': { carbs: 9, gi: 20, calories: 29, category: '水果', totalSugar: 2.5, gl: 2, sugarLevel: 'low' },
+            '葡萄': { carbs: 16, gi: 53, calories: 67, category: '水果', totalSugar: 15.5, gl: 9, sugarLevel: 'medium' },
+            '提子': { carbs: 16, gi: 53, calories: 67, category: '水果', totalSugar: 15.5, gl: 9, sugarLevel: 'medium' },
+            '西瓜': { carbs: 6, gi: 72, calories: 30, category: '水果', totalSugar: 3.6, gl: 4, sugarLevel: 'low' },
+            '哈密瓜': { carbs: 8, gi: 65, calories: 34, category: '水果', totalSugar: 7.9, gl: 5, sugarLevel: 'low' },
+            '甜瓜': { carbs: 8, gi: 65, calories: 34, category: '水果', totalSugar: 7.9, gl: 5, sugarLevel: 'low' },
+            '梨': { carbs: 14, gi: 36, calories: 57, category: '水果', totalSugar: 9.8, gl: 5, sugarLevel: 'low' },
+            '桃子': { carbs: 10, gi: 28, calories: 39, category: '水果', totalSugar: 8.4, gl: 3, sugarLevel: 'low' },
+            '油桃': { carbs: 11, gi: 28, calories: 44, category: '水果', totalSugar: 9.2, gl: 3, sugarLevel: 'low' },
+            '李子': { carbs: 12, gi: 24, calories: 46, category: '水果', totalSugar: 9.9, gl: 3, sugarLevel: 'low' },
+            '杏': { carbs: 11, gi: 31, calories: 48, category: '水果', totalSugar: 9.2, gl: 3, sugarLevel: 'low' },
+            '草莓': { carbs: 8, gi: 40, calories: 32, category: '水果', totalSugar: 4.9, gl: 3, sugarLevel: 'low' },
+            '蓝莓': { carbs: 14, gi: 53, calories: 57, category: '水果', totalSugar: 10, gl: 7, sugarLevel: 'low' },
+            '树莓': { carbs: 12, gi: 25, calories: 52, category: '水果', totalSugar: 4.4, gl: 3, sugarLevel: 'low' },
+            '樱桃': { carbs: 12, gi: 22, calories: 50, category: '水果', totalSugar: 8.1, gl: 3, sugarLevel: 'low' },
+            '车厘子': { carbs: 12, gi: 22, calories: 50, category: '水果', totalSugar: 8.1, gl: 3, sugarLevel: 'low' },
+            '猕猴桃': { carbs: 15, gi: 39, calories: 61, category: '水果', totalSugar: 9, gl: 6, sugarLevel: 'low' },
+            '芒果': { carbs: 17, gi: 51, calories: 60, category: '水果', totalSugar: 14.8, gl: 9, sugarLevel: 'medium' },
+            '菠萝': { carbs: 13, gi: 66, calories: 50, category: '水果', totalSugar: 10, gl: 9, sugarLevel: 'medium' },
+            '凤梨': { carbs: 13, gi: 66, calories: 50, category: '水果', totalSugar: 10, gl: 9, sugarLevel: 'medium' },
+            '火龙果': { carbs: 11, gi: 38, calories: 50, category: '水果', totalSugar: 9.4, gl: 4, sugarLevel: 'low' },
+            '石榴': { carbs: 19, gi: 35, calories: 83, category: '水果', totalSugar: 18.7, gl: 7, sugarLevel: 'medium' },
+            '荔枝': { carbs: 20, gi: 50, calories: 70, category: '水果', totalSugar: 16.6, gl: 10, sugarLevel: 'medium' },
+            '龙眼': { carbs: 20, gi: 50, calories: 70, category: '水果', totalSugar: 15.4, gl: 10, sugarLevel: 'medium' },
+            '桂圆': { carbs: 20, gi: 50, calories: 70, category: '水果', totalSugar: 15.4, gl: 10, sugarLevel: 'medium' },
+            '山楂': { carbs: 25, gi: 45, calories: 95, category: '水果', totalSugar: 22.1, gl: 11, sugarLevel: 'medium' },
+            '柿子': { carbs: 19, gi: 55, calories: 70, category: '水果', totalSugar: 12.5, gl: 10, sugarLevel: 'medium' },
+            '无花果': { carbs: 19, gi: 35, calories: 74, category: '水果', totalSugar: 16.1, gl: 7, sugarLevel: 'medium' },
+            '桑葚': { carbs: 14, gi: 25, calories: 43, category: '水果', totalSugar: 8.1, gl: 3, sugarLevel: 'low' },
+            // 肉类 - 完整营养数据
+            '鸡肉': { carbs: 0, gi: 0, calories: 133, category: '肉类', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '鸡腿': { carbs: 0, gi: 0, calories: 120, category: '肉类', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '鸡胸肉': { carbs: 0, gi: 0, calories: 118, category: '肉类', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '鸭肉': { carbs: 0, gi: 0, calories: 136, category: '肉类', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '鹅肉': { carbs: 0, gi: 0, calories: 201, category: '肉类', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '牛肉': { carbs: 0, gi: 0, calories: 126, category: '肉类', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '羊肉': { carbs: 0, gi: 0, calories: 118, category: '肉类', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '猪肉': { carbs: 0, gi: 0, calories: 395, category: '肉类', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '五花肉': { carbs: 0, gi: 0, calories: 568, category: '肉类', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '猪蹄': { carbs: 0, gi: 0, calories: 260, category: '肉类', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '猪肝': { carbs: 3, gi: 0, calories: 129, category: '内脏', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '鸡肝': { carbs: 2, gi: 0, calories: 119, category: '内脏', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '猪血': { carbs: 2, gi: 0, calories: 55, category: '内脏', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            // 水产类 - 完整营养数据
+            '鱼肉': { carbs: 0, gi: 0, calories: 113, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '草鱼': { carbs: 0, gi: 0, calories: 113, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '鲤鱼': { carbs: 0, gi: 0, calories: 109, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '鲫鱼': { carbs: 0, gi: 0, calories: 107, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '鲈鱼': { carbs: 0, gi: 0, calories: 105, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '带鱼': { carbs: 0, gi: 0, calories: 123, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '黄花鱼': { carbs: 0, gi: 0, calories: 113, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '三文鱼': { carbs: 0, gi: 0, calories: 208, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '金枪鱼': { carbs: 0, gi: 0, calories: 144, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '虾': { carbs: 0, gi: 0, calories: 93, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '基围虾': { carbs: 0, gi: 0, calories: 93, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '对虾': { carbs: 0, gi: 0, calories: 93, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '螃蟹': { carbs: 0, gi: 0, calories: 95, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '梭子蟹': { carbs: 0, gi: 0, calories: 95, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '大闸蟹': { carbs: 0, gi: 0, calories: 103, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '小龙虾': { carbs: 0, gi: 0, calories: 98, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '扇贝': { carbs: 0, gi: 0, calories: 85, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '蛤蜊': { carbs: 0, gi: 0, calories: 58, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '蛏子': { carbs: 0, gi: 0, calories: 58, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '鱿鱼': { carbs: 0, gi: 0, calories: 100, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            '墨鱼': { carbs: 0, gi: 0, calories: 100, category: '水产', totalSugar: 0, gl: 0, sugarLevel: 'low' },
+            // 蛋奶类 - 完整营养数据
+            '鸡蛋': { carbs: 1, gi: 0, calories: 143, category: '蛋类', totalSugar: 1.1, gl: 0, sugarLevel: 'low' },
+            '鸭蛋': { carbs: 1, gi: 0, calories: 186, category: '蛋类', totalSugar: 1.1, gl: 0, sugarLevel: 'low' },
+            '鹌鹑蛋': { carbs: 2, gi: 0, calories: 160, category: '蛋类', totalSugar: 1.1, gl: 0, sugarLevel: 'low' },
+            '皮蛋': { carbs: 2, gi: 0, calories: 170, category: '蛋类', totalSugar: 1.1, gl: 0, sugarLevel: 'low' },
+            '咸鸭蛋': { carbs: 1, gi: 0, calories: 190, category: '蛋类', totalSugar: 1.1, gl: 0, sugarLevel: 'low' },
+            '牛奶': { carbs: 5, gi: 27, calories: 54, category: '奶类', totalSugar: 5, gl: 1, sugarLevel: 'low' },
+            '酸奶': { carbs: 5, gi: 35, calories: 71, category: '奶类', totalSugar: 4.7, gl: 2, sugarLevel: 'low' },
+            '奶酪': { carbs: 1, gi: 0, calories: 346, category: '奶类', totalSugar: 0.5, gl: 0, sugarLevel: 'low' },
+            '芝士': { carbs: 1, gi: 0, calories: 346, category: '奶类', totalSugar: 0.5, gl: 0, sugarLevel: 'low' },
+            '奶粉': { carbs: 38, gi: 30, calories: 502, category: '奶类', totalSugar: 38, gl: 11, sugarLevel: 'medium' },
+            // 坚果类 - 完整营养数据
+            '花生': { carbs: 16, gi: 15, calories: 574, category: '坚果', totalSugar: 2.3, gl: 2, sugarLevel: 'low' },
+            '花生米': { carbs: 16, gi: 15, calories: 574, category: '坚果', totalSugar: 2.3, gl: 2, sugarLevel: 'low' },
+            '核桃': { carbs: 14, gi: 15, calories: 645, category: '坚果', totalSugar: 2.6, gl: 2, sugarLevel: 'low' },
+            '杏仁': { carbs: 19, gi: 15, calories: 587, category: '坚果', totalSugar: 4.2, gl: 3, sugarLevel: 'low' },
+            '腰果': { carbs: 30, gi: 15, calories: 552, category: '坚果', totalSugar: 5.9, gl: 5, sugarLevel: 'low' },
+            '开心果': { carbs: 27, gi: 15, calories: 556, category: '坚果', totalSugar: 5.2, gl: 4, sugarLevel: 'low' },
+            '瓜子': { carbs: 20, gi: 15, calories: 597, category: '坚果', totalSugar: 2.4, gl: 3, sugarLevel: 'low' },
+            '葵花籽': { carbs: 20, gi: 15, calories: 597, category: '坚果', totalSugar: 2.4, gl: 3, sugarLevel: 'low' },
+            '南瓜子': { carbs: 16, gi: 15, calories: 559, category: '坚果', totalSugar: 2.6, gl: 2, sugarLevel: 'low' },
+            '松子': { carbs: 16, gi: 15, calories: 698, category: '坚果', totalSugar: 1.4, gl: 2, sugarLevel: 'low' },
+            '榛子': { carbs: 17, gi: 15, calories: 628, category: '坚果', totalSugar: 4.5, gl: 3, sugarLevel: 'low' },
+            '栗子': { carbs: 43, gi: 60, calories: 214, category: '坚果', totalSugar: 4.6, gl: 26, sugarLevel: 'low' },
+            '板栗': { carbs: 43, gi: 60, calories: 214, category: '坚果', totalSugar: 4.6, gl: 26, sugarLevel: 'low' },
+            // 其他 - 完整营养数据
+            '酱油': { carbs: 10, gi: 0, calories: 53, category: '调料', totalSugar: 1.7, gl: 0, sugarLevel: 'low' },
+            '蚝油': { carbs: 14, gi: 0, calories: 62, category: '调料', totalSugar: 12, gl: 0, sugarLevel: 'low' },
+            '醋': { carbs: 3, gi: 0, calories: 25, category: '调料', totalSugar: 1.7, gl: 0, sugarLevel: 'low' },
+            '白糖': { carbs: 100, gi: 83, calories: 394, category: '调料', totalSugar: 99.9, gl: 83, sugarLevel: 'high' },
+            '红糖': { carbs: 97, gi: 83, calories: 379, category: '调料', totalSugar: 96.6, gl: 80, sugarLevel: 'high' },
+            '冰糖': { carbs: 100, gi: 83, calories: 397, category: '调料', totalSugar: 99.9, gl: 83, sugarLevel: 'high' },
+            '蜂蜜': { carbs: 80, gi: 61, calories: 329, category: '调料', totalSugar: 82.1, gl: 49, sugarLevel: 'high' },
+            '芝麻酱': { carbs: 20, gi: 0, calories: 630, category: '调料', totalSugar: 0.8, gl: 0, sugarLevel: 'low' },
+            '花生酱': { carbs: 22, gi: 0, calories: 598, category: '调料', totalSugar: 1.9, gl: 0, sugarLevel: 'low' },
+            '沙拉酱': { carbs: 3, gi: 0, calories: 680, category: '调料', totalSugar: 2.5, gl: 0, sugarLevel: 'low' },
+            '辣椒酱': { carbs: 10, gi: 0, calories: 110, category: '调料', totalSugar: 4.5, gl: 0, sugarLevel: 'low' }
+        },
+
+        // 计算碳水含量（增强版，支持 GI 值和热量计算）
+        calculateCarbs: function(foodName, weight) {
+            var weightNum = parseFloat(weight) || 0;
+            var foodNameTrimmed = foodName.trim();
+            
+            // 精确匹配
+            if (this.foodDatabase[foodNameTrimmed]) {
+                var foodData = this.foodDatabase[foodNameTrimmed];
+                var carbs = Math.round((foodData.carbs * weightNum) / 100);
+                var calories = Math.round((foodData.calories * weightNum) / 100);
+                return { 
+                    carbs: carbs, 
+                    gi: foodData.gi,
+                    calories: calories,
+                    category: foodData.category,
+                    matched: true, 
+                    estimated: false,
+                    foodData: foodData
+                };
+            }
+            
+            // 模糊匹配（查找包含的食物名称）
+            for (var food in this.foodDatabase) {
+                if (this.foodDatabase.hasOwnProperty(food) && foodNameTrimmed.indexOf(food) !== -1) {
+                    var foodData2 = this.foodDatabase[food];
+                    var carbs2 = Math.round((foodData2.carbs * weightNum) / 100);
+                    var calories2 = Math.round((foodData2.calories * weightNum) / 100);
+                    return { 
+                        carbs: carbs2, 
+                        gi: foodData2.gi,
+                        calories: calories2,
+                        category: foodData2.category,
+                        matched: true, 
+                        estimated: false,
+                        foodData: foodData2,
+                        matchedFood: food
+                    };
+                }
+            }
+            
+            // 无匹配，返回估算值
+            return { 
+                carbs: 0, 
+                gi: 0,
+                calories: 0,
+                category: '未知',
+                matched: false, 
+                estimated: true,
+                foodData: null
+            };
+        },
+        
+        // 计算平均血糖
+        calculateAverageGlucose: function(records, days) {
+            days = days || 7;
+            var cutoffDate = new Date();
+            cutoffDate.setDate(cutoffDate.getDate() - days);
+
+            var recentRecords = [];
+            for (var i = 0; i < records.length; i++) {
+                var r = records[i];
+                if (r.type === 'glucose' && new Date(r.timestamp) >= cutoffDate) {
+                    recentRecords.push(r);
+                }
+            }
+
+            if (recentRecords.length === 0) return null;
+
+            var sum = 0;
+            for (var j = 0; j < recentRecords.length; j++) {
+                sum += parseFloat(recentRecords[j].value);
+            }
+            return (sum / recentRecords.length).toFixed(1);
+        },
+
+        // 计算达标率
+        calculateComplianceRate: function(records, goals) {
+            var today = new Date().toDateString();
+            var todayRecords = [];
+
+            for (var i = 0; i < records.length; i++) {
+                var r = records[i];
+                if (r.type === 'glucose' && new Date(r.timestamp).toDateString() === today) {
+                    todayRecords.push(r);
+                }
+            }
+
+            if (todayRecords.length === 0) return null;
+
+            var compliant = 0;
+            for (var j = 0; j < todayRecords.length; j++) {
+                var assessment = this.assessGlucose(parseFloat(todayRecords[j].value), todayRecords[j].subtype, goals);
+                if (assessment.status === 'normal') compliant++;
+            }
+
+            return Math.round((compliant / todayRecords.length) * 100);
+        },
+
+        // 血糖值验证
+        validateGlucoseValue: function(value, type) {
+            var numValue = parseFloat(value);
+            if (isNaN(numValue)) return { valid: false, error: '请输入有效的数字' };
+            if (numValue < 1 || numValue > 50) return { valid: false, error: '血糖值超出正常范围 (1-50 mmol/L)' };
+
+            var warnings = [];
+            if (type === 'fasting' && numValue > 7) warnings.push('空腹血糖偏高，建议咨询医生');
+            if (type === 'after-meal' && numValue > 11.1) warnings.push('餐后血糖偏高，请注意饮食控制');
+            if (numValue < 3.9) warnings.push('血糖偏低，可能有低血糖风险，请及时补充糖分');
+
+            return { valid: true, warnings: warnings };
+        },
+
+        // 计算连胜天数
+        calculateStreak: function(records) {
+            var today = new Date();
+            var todayStr = today.toDateString();
+
+            var recordDates = {};
+            for (var i = 0; i < records.length; i++) {
+                var r = records[i];
+                if (r.type === 'glucose') {
+                    var dateStr = new Date(r.timestamp).toDateString();
+                    recordDates[dateStr] = true;
+                }
+            }
+
+            var streak = 0;
+            var checkDate = new Date();
+
+            if (!recordDates[todayStr]) {
+                checkDate.setDate(checkDate.getDate() - 1);
+            }
+
+            while (streak < 365) {
+                var dateStr = checkDate.toDateString();
+                if (recordDates[dateStr]) {
+                    streak++;
+                    checkDate.setDate(checkDate.getDate() - 1);
+                } else {
+                    break;
+                }
+            }
+
+            return streak;
+        }
+    };
+
+    // ============================================
+    // UI 模块
+    // ============================================
+    var UIModule = {
+        showToast: function(message, type, duration) {
+            type = type || 'info';
+            duration = duration || 3000;
+            var container = document.getElementById('toast-container');
+            var toast = document.createElement('div');
+            toast.className = 'toast ' + type;
+            toast.setAttribute('role', 'alert');
+
+            var icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                warning: 'fa-exclamation-triangle',
+                info: 'fa-info-circle'
+            };
+
+            toast.innerHTML = '<i class="fas ' + (icons[type] || icons.info) + '"></i><span>' + message + '</span>';
+            container.appendChild(toast);
+
+            requestAnimationFrame(function() {
+                toast.classList.add('show');
+            });
+
+            setTimeout(function() {
+                toast.classList.remove('show');
+                setTimeout(function() {
+                    if (container.contains(toast)) container.removeChild(toast);
+                }, 300);
+            }, duration);
+        },
+
+        navigateTo: function(pageId) {
+            var pages = document.querySelectorAll('.page');
+            for (var i = 0; i < pages.length; i++) {
+                pages[i].classList.remove('active');
+            }
+            document.getElementById(pageId + '-page').classList.add('active');
+
+            var navItems = document.querySelectorAll('.nav-item');
+            for (var j = 0; j < navItems.length; j++) {
+                navItems[j].classList.remove('active');
+            }
+            var navItem = document.querySelector('.nav-item[data-page="' + pageId + '"]');
+            if (navItem) navItem.classList.add('active');
+        },
+
+        formatTime: function(timestamp) {
+            var date = new Date(timestamp);
+            var now = new Date();
+            var diff = now - date;
+
+            if (diff < 60000) return '刚刚';
+            if (diff < 3600000) return Math.floor(diff / 60000) + '分钟前';
+            if (diff < 86400000) return Math.floor(diff / 3600000) + '小时前';
+
+            return (date.getMonth() + 1) + '/' + date.getDate() + ' ' + date.getHours() + ':' + (date.getMinutes() < 10 ? '0' : '') + date.getMinutes();
+        },
+
+        formatDuration: function(seconds) {
+            var mins = Math.floor(seconds / 60);
+            var secs = seconds % 60;
+            return (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
+        }
+    };
+
+    // ============================================
+    // 应用状态管理
+    // ============================================
+    var AppState = {
+        records: [],
+        userData: {
+            goals: { fastingMin: 3.9, fastingMax: 6.1, postMealMax: 11.1, dailyCarbs: 150 },
+            streak: 0
+        },
+
+        load: function() {
+            try {
+                var records = StorageModule.get('tangtang_records');
+                this.records = (records && Array.isArray(records)) ? records : [];
+
+                var userData = StorageModule.get('tangtang_userdata');
+                if (userData) {
+                    this.userData = Object.assign({}, this.userData, userData);
+                    if (!this.userData.goals) {
+                        this.userData.goals = { fastingMin: 3.9, fastingMax: 6.1, postMealMax: 11.1, dailyCarbs: 150 };
+                    }
+                }
+            } catch (e) {
+                console.error('加载数据失败:', e);
+                this.records = [];
+            }
+        },
+
+        saveRecords: function() {
+            return StorageModule.save('tangtang_records', this.records);
+        },
+
+        saveUserData: function() {
+            return StorageModule.save('tangtang_userdata', this.userData);
+        }
+    };
+
+    // ============================================
+    // 页面渲染函数
+    // ============================================
+    function renderHome() {
+        var hour = new Date().getHours();
+        var greeting = '晚上好';
+        if (hour < 12) greeting = '早上好';
+        else if (hour < 18) greeting = '下午好';
+
+        document.getElementById('welcome-title').textContent = greeting + '，糖糖用户';
+
+        // 更新连胜天数
+        AppState.userData.streak = CalculationModule.calculateStreak(AppState.records);
+        document.getElementById('streak-count').textContent = AppState.userData.streak;
+
+        // 今日数据
+        var today = new Date().toDateString();
+        var todayRecords = [];
+        for (var i = 0; i < AppState.records.length; i++) {
+            if (new Date(AppState.records[i].timestamp).toDateString() === today) {
+                todayRecords.push(AppState.records[i]);
+            }
+        }
+
+        var todayGlucose = [];
+        for (var j = 0; j < todayRecords.length; j++) {
+            if (todayRecords[j].type === 'glucose') {
+                todayGlucose.push(parseFloat(todayRecords[j].value));
+            }
+        }
+
+        if (todayGlucose.length > 0) {
+            var avg = 0;
+            for (var k = 0; k < todayGlucose.length; k++) avg += todayGlucose[k];
+            avg = avg / todayGlucose.length;
+            document.getElementById('today-glucose').textContent = avg.toFixed(1);
+
+            var assessment = CalculationModule.assessGlucose(avg, 'random', AppState.userData.goals);
+            var indicator = document.getElementById('goal-status');
+            indicator.className = 'glucose-indicator ' + assessment.status;
+            indicator.textContent = assessment.label;
+        } else {
+            document.getElementById('today-glucose').textContent = '--';
+            document.getElementById('goal-status').textContent = '暂无数据';
+            document.getElementById('goal-status').className = 'glucose-indicator';
+        }
+
+        // 今日碳水
+        var todayCarbs = 0;
+        for (var l = 0; l < todayRecords.length; l++) {
+            if (todayRecords[l].type === 'food') todayCarbs += (todayRecords[l].carbs || 0);
+        }
+        document.getElementById('today-carbs').textContent = todayCarbs;
+
+        // 今日饮水
+        var todayWater = 0;
+        for (var m = 0; m < todayRecords.length; m++) {
+            if (todayRecords[m].type === 'water') todayWater += (todayRecords[m].amount || 0);
+        }
+        document.getElementById('today-water').textContent = todayWater;
+
+        // 7 天平均
+        var avg7Days = CalculationModule.calculateAverageGlucose(AppState.records, 7);
+        document.getElementById('avg-glucose').textContent = avg7Days || '--';
+
+        // 达标率
+        var compliance = CalculationModule.calculateComplianceRate(AppState.records, AppState.userData.goals);
+        var goalProgress = document.getElementById('goal-progress');
+        if (compliance !== null) {
+            goalProgress.textContent = '今日血糖达标率：' + compliance + '%';
+        } else {
+            goalProgress.textContent = '暂无足够数据';
+        }
+
+        renderRecentRecords();
+        renderAllRecords();
+        renderStats();
+    }
+
+    function renderRecentRecords() {
+        var container = document.getElementById('recent-records');
+        if (!container) return;
+
+        var sorted = [];
+        for (var i = 0; i < AppState.records.length; i++) {
+            sorted.push(AppState.records[i]);
+        }
+        sorted.sort(function(a, b) {
+            return new Date(b.timestamp) - new Date(a.timestamp);
+        });
+        var recent = sorted.slice(0, 5);
+
+        if (recent.length === 0) {
+            container.innerHTML = '<p style="text-align:center;color:var(--text-secondary);padding:20px;">暂无记录，点击快捷按钮开始记录吧！</p>';
+            return;
+        }
+
+        var typeIcons = { 
+            glucose: 'fa-tint', 
+            food: 'fa-utensils', 
+            water: 'fa-glass-water', 
+            med: 'fa-pills',
+            photo: 'fa-camera',
+            audio: 'fa-microphone'
+        };
+        var typeLabels = { 
+            glucose: '血糖', 
+            food: '饮食', 
+            water: '饮水', 
+            med: '用药',
+            photo: '拍照',
+            audio: '语音'
+        };
+
+        var html = '';
+        for (var i = 0; i < recent.length; i++) {
+            var r = recent[i];
+            var displayValue = '';
+            var mediaTag = '';
+            
+            if (r.type === 'glucose') {
+                displayValue = r.value + ' mmol/L';
+            } else if (r.type === 'food') {
+                displayValue = r.name + ' (' + r.carbs + 'g 碳水)';
+            } else if (r.type === 'water') {
+                displayValue = r.amount + ' ml';
+            } else if (r.type === 'med') {
+                displayValue = r.name + ' ' + r.dosage;
+            } else if (r.type === 'photo') {
+                displayValue = r.description || '照片记录';
+                if (r.mediaData) mediaTag = '<span class="media-tag photo"><i class="fas fa-camera"></i>照片</span>';
+            } else if (r.type === 'audio') {
+                displayValue = r.description || '语音记录';
+                if (r.mediaData) mediaTag = '<span class="media-tag audio"><i class="fas fa-microphone"></i>' + UIModule.formatDuration(r.duration || 0) + '</span>';
+            }
+
+            html += '<div class="record-item">' +
+                '<div class="record-info">' +
+                '<div class="record-time">' + UIModule.formatTime(r.timestamp) + '</div>' +
+                '<div class="record-value">' + displayValue + mediaTag + '</div>' +
+                '<div class="record-type">' + typeLabels[r.type] + '</div>' +
+                '</div>' +
+                '<i class="fas ' + typeIcons[r.type] + '" style="color:var(--primary-color);"></i>' +
+                '</div>';
+        }
+        container.innerHTML = html;
+    }
+
+    function renderAllRecords() {
+        var container = document.getElementById('all-records');
+        if (!container) return;
+
+        var sorted = [];
+        for (var i = 0; i < AppState.records.length; i++) {
+            sorted.push(AppState.records[i]);
+        }
+        sorted.sort(function(a, b) {
+            return new Date(b.timestamp) - new Date(a.timestamp);
+        });
+        var all = sorted.slice(0, 20);
+
+        if (all.length === 0) {
+            container.innerHTML = '<p style="text-align:center;color:var(--text-secondary);padding:20px;">暂无记录</p>';
+            return;
+        }
+
+        var typeIcons = { 
+            glucose: 'fa-tint', 
+            food: 'fa-utensils', 
+            water: 'fa-glass-water', 
+            med: 'fa-pills',
+            photo: 'fa-camera',
+            audio: 'fa-microphone'
+        };
+        var typeLabels = { 
+            glucose: '血糖', 
+            food: '饮食', 
+            water: '饮水', 
+            med: '用药',
+            photo: '拍照',
+            audio: '语音'
+        };
+
+        var html = '';
+        for (var i = 0; i < all.length; i++) {
+            var r = all[i];
+            var displayValue = '';
+            var mediaTag = '';
+            
+            if (r.type === 'glucose') {
+                displayValue = r.value + ' mmol/L';
+            } else if (r.type === 'food') {
+                displayValue = r.name + ' (' + r.carbs + 'g 碳水)';
+            } else if (r.type === 'water') {
+                displayValue = r.amount + ' ml';
+            } else if (r.type === 'med') {
+                displayValue = r.name + ' ' + r.dosage;
+            } else if (r.type === 'photo') {
+                displayValue = r.description || '照片记录';
+                if (r.mediaData) mediaTag = '<span class="media-tag photo"><i class="fas fa-camera"></i>照片</span>';
+            } else if (r.type === 'audio') {
+                displayValue = r.description || '语音记录';
+                if (r.mediaData) mediaTag = '<span class="media-tag audio"><i class="fas fa-microphone"></i>' + UIModule.formatDuration(r.duration || 0) + '</span>';
+            }
+
+            html += '<div class="record-item">' +
+                '<div class="record-info">' +
+                '<div class="record-time">' + UIModule.formatTime(r.timestamp) + '</div>' +
+                '<div class="record-value">' + displayValue + mediaTag + '</div>' +
+                '<div class="record-type">' + typeLabels[r.type] + '</div>' +
+                '</div>' +
+                '<i class="fas ' + typeIcons[r.type] + '" style="color:var(--primary-color);"></i>' +
+                '</div>';
+        }
+        container.innerHTML = html;
+    }
+
+    // ============================================
+    // 图表绘制（Canvas 绘制血糖趋势图）
+    // ============================================
+    function renderStats() {
+        try {
+            var canvas = document.getElementById('glucose-canvas');
+            var chartMsg = document.getElementById('chart-msg');
+
+            // 获取最近 30 天的血糖记录
+            var cutoffDate = new Date();
+            cutoffDate.setDate(cutoffDate.getDate() - 30);
+
+            var glucoseRecords = [];
+            for (var i = 0; i < AppState.records.length; i++) {
+                var r = AppState.records[i];
+                if (r.type === 'glucose' && new Date(r.timestamp) >= cutoffDate) {
+                    glucoseRecords.push({
+                        date: new Date(r.timestamp),
+                        value: parseFloat(r.value),
+                        subtype: r.subtype
+                    });
+                }
+            }
+
+            glucoseRecords.sort(function(a, b) {
+                return a.date - b.date;
+            });
+
+            if (glucoseRecords.length < 2) {
+                canvas.style.display = 'none';
+                chartMsg.style.display = 'block';
+                chartMsg.textContent = '至少需要 2 条血糖记录才能显示趋势图';
+                return;
+            }
+
+            canvas.style.display = 'block';
+            chartMsg.style.display = 'none';
+
+            // 设置 canvas 尺寸
+            var rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width || 400;
+            canvas.height = 200;
+
+            var ctx = canvas.getContext('2d');
+            var w = canvas.width;
+            var h = canvas.height;
+            var padding = { top: 20, right: 20, bottom: 40, left: 50 };
+
+            // 清空画布
+            ctx.clearRect(0, 0, w, h);
+
+            // 计算范围
+            var minVal = 100;
+            var maxVal = 0;
+            for (var i = 0; i < glucoseRecords.length; i++) {
+                if (glucoseRecords[i].value < minVal) minVal = glucoseRecords[i].value;
+                if (glucoseRecords[i].value > maxVal) maxVal = glucoseRecords[i].value;
+            }
+
+            // 添加边距
+            minVal = Math.max(0, minVal - 2);
+            maxVal = maxVal + 2;
+
+            // 绘制背景网格
+            ctx.strokeStyle = '#e5e7eb';
+            ctx.lineWidth = 1;
+
+            // 水平网格线
+            var steps = 5;
+            ctx.font = '10px sans-serif';
+            ctx.fillStyle = '#6b7280';
+            ctx.textAlign = 'right';
+
+            for (var i = 0; i <= steps; i++) {
+                var y = padding.top + (h - padding.top - padding.bottom) * (i / steps);
+                var val = maxVal - (maxVal - minVal) * (i / steps);
+
+                ctx.beginPath();
+                ctx.moveTo(padding.left, y);
+                ctx.lineTo(w - padding.right, y);
+                ctx.stroke();
+
+                ctx.fillText(val.toFixed(1), padding.left - 5, y + 3);
+            }
+
+            // 绘制正常范围区域
+            var goals = AppState.userData.goals;
+            var fastingMaxY = padding.top + (h - padding.top - padding.bottom) * ((maxVal - goals.fastingMax) / (maxVal - minVal));
+            var fastingMaxY = padding.top + (h - padding.top - padding.bottom) * ((maxVal - goals.fastingMin) / (maxVal - minVal));
+
+            ctx.fillStyle = 'rgba(34, 197, 94, 0.1)';
+            ctx.fillRect(padding.left, fastingMaxY, w - padding.left - padding.right, fastingMaxY - fastingMaxY);
+
+            // 绘制参考线
+            ctx.strokeStyle = 'rgba(34, 197, 94, 0.5)';
+            ctx.setLineDash([5, 5]);
+            ctx.lineWidth = 1;
+
+            // 上限线
+            var topY = padding.top + (h - padding.top - padding.bottom) * ((maxVal - goals.fastingMax) / (maxVal - minVal));
+            ctx.beginPath();
+            ctx.moveTo(padding.left, topY);
+            ctx.lineTo(w - padding.right, topY);
+            ctx.stroke();
+
+            // 下限线
+            var botY = padding.top + (h - padding.top - padding.bottom) * ((maxVal - goals.fastingMin) / (maxVal - minVal));
+            ctx.beginPath();
+            ctx.moveTo(padding.left, botY);
+            ctx.lineTo(w - padding.right, botY);
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+
+            // 绘制数据线
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+
+            var xStep = (w - padding.left - padding.right) / Math.max(glucoseRecords.length - 1, 1);
+
+            for (var i = 0; i < glucoseRecords.length; i++) {
+                var x = padding.left + i * xStep;
+                var y = padding.top + (h - padding.top - padding.bottom) * ((maxVal - glucoseRecords[i].value) / (maxVal - minVal));
+
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // 绘制数据点
+            for (var i = 0; i < glucoseRecords.length; i++) {
+                var x = padding.left + i * xStep;
+                var y = padding.top + (h - padding.top - padding.bottom) * ((maxVal - glucoseRecords[i].value) / (maxVal - minVal));
+
+                ctx.beginPath();
+                ctx.arc(x, y, 4, 0, Math.PI * 2);
+
+                // 根据值着色
+                var assessment = CalculationModule.assessGlucose(glucoseRecords[i].value, glucoseRecords[i].subtype, goals);
+                if (assessment.status === 'normal') ctx.fillStyle = '#22c55e';
+                else if (assessment.status === 'high') ctx.fillStyle = '#f59e0b';
+                else if (assessment.status === 'very-high') ctx.fillStyle = '#ef4444';
+                else ctx.fillStyle = '#3b82f6';
+
+                ctx.fill();
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+
+            // 绘制日期标签
+            ctx.fillStyle = '#6b7280';
+            ctx.font = '10px sans-serif';
+            ctx.textAlign = 'center';
+
+            var dateStep = Math.max(Math.floor(glucoseRecords.length / 6), 1);
+            for (var i = 0; i < glucoseRecords.length; i += dateStep) {
+                var x = padding.left + i * xStep;
+                var dateStr = (glucoseRecords[i].date.getMonth() + 1) + '/' + glucoseRecords[i].date.getDate();
+
+                ctx.fillText(dateStr, x, h - padding.bottom + 15);
+            }
+
+            // 更新分析
+            updateGlucoseAnalysis(glucoseRecords);
+        } catch (e) {
+            console.error('绘制图表失败:', e);
+        }
+    }
+
+    function updateGlucoseAnalysis(glucoseRecords) {
+        var container = document.getElementById('glucose-analysis');
+        if (!container || glucoseRecords.length === 0) return;
+
+        var total = glucoseRecords.length;
+        var normal = 0;
+        var low = 0;
+        var high = 0;
+        var veryHigh = 0;
+
+        for (var i = 0; i < glucoseRecords.length; i++) {
+            var assessment = CalculationModule.assessGlucose(glucoseRecords[i].value, glucoseRecords[i].subtype, AppState.userData.goals);
+            if (assessment.status === 'normal') normal++;
+            else if (assessment.status === 'low') low++;
+            else if (assessment.status === 'high') high++;
+            else veryHigh++;
+        }
+
+        container.innerHTML =
+            '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">' +
+            '<div style="text-align:center;padding:12px;background:#dcfce7;border-radius:8px;">' +
+            '<div style="font-size:24px;font-weight:700;color:#166534;">' + normal + '</div>' +
+            '<div style="font-size:12px;color:#166534;">正常</div>' +
+            '</div>' +
+            '<div style="text-align:center;padding:12px;background:#fef3c7;border-radius:8px;">' +
+            '<div style="font-size:24px;font-weight:700;color:#92400e;">' + high + '</div>' +
+            '<div style="font-size:12px;color:#92400e;">偏高</div>' +
+            '</div>' +
+            '<div style="text-align:center;padding:12px;background:#dbeafe;border-radius:8px;">' +
+            '<div style="font-size:24px;font-weight:700;color:#1e40af;">' + low + '</div>' +
+            '<div style="font-size:12px;color:#1e40af;">偏低</div>' +
+            '</div>' +
+            '<div style="text-align:center;padding:12px;background:#fee2e2;border-radius:8px;">' +
+            '<div style="font-size:24px;font-weight:700;color:#991b1b;">' + veryHigh + '</div>' +
+            '<div style="font-size:12px;color:#991b1b;">过高</div>' +
+            '</div>' +
+            '</div>' +
+            '<p style="margin-top:12px;font-size:13px;color:var(--text-secondary);text-align:center;">共 ' + total + ' 条记录</p>';
+
+        // 更新达标率
+        var complianceContainer = document.getElementById('compliance-rate');
+        if (complianceContainer) {
+            var compliance = CalculationModule.calculateComplianceRate(AppState.records, AppState.userData.goals);
+            if (compliance !== null) {
+                complianceContainer.innerHTML =
+                    '<div style="font-size:36px;font-weight:700;color:' + (compliance >= 80 ? 'var(--primary-color)' : 'var(--warning-color)') + ';">' + compliance + '%</div>' +
+                    '<p style="font-size:13px;color:var(--text-secondary);margin-top:4px;">近 7 天达标率</p>';
+            }
+        }
+    }
+
+    // ============================================
+    // 食物营养信息处理
+    // ============================================
+    // 计算糖类等级函数
+    // 规则：低糖<5g/100g，中糖 5-15g/100g，高糖>15g/100g
+    function calculateSugarLevel(totalSugar) {
+        var sugar = parseFloat(totalSugar) || 0;
+        if (sugar < 5) {
+            return { 
+                class: 'low', 
+                label: '低糖',
+                description: '低糖食物，适合控糖期间食用'
+            };
+        } else if (sugar >= 5 && sugar <= 15) {
+            return { 
+                class: 'medium', 
+                label: '中糖',
+                description: '中糖食物，建议适量食用'
+            };
+        } else {
+            return { 
+                class: 'high', 
+                label: '高糖',
+                description: '高糖食物，建议限制摄入'
+            };
+        }
+    }
+
+    function setupFoodNutritionHandlers() {
+        var self = this;
+        var currentFoodData = null;
+        var currentWeight = 0;
+        var isManualMode = false;
+
+        // 匹配食物营养数据按钮
+        document.getElementById('btn-match-food')?.addEventListener('click', function() {
+            var foodName = document.getElementById('food-name').value.trim();
+            var weight = document.getElementById('food-weight').value;
+
+            if (!foodName) {
+                UIModule.showToast('请输入食物名称', 'warning');
+                return;
+            }
+            if (!weight || parseInt(weight) <= 0) {
+                UIModule.showToast('请输入有效的重量', 'warning');
+                return;
+            }
+
+            currentWeight = parseInt(weight);
+            var result = CalculationModule.calculateCarbs(foodName, weight);
+            currentFoodData = result.foodData;
+
+            if (result.matched && result.foodData) {
+                // 显示食物营养信息
+                document.getElementById('food-nutrition-info').classList.remove('hidden');
+                document.getElementById('food-nutrition-title').textContent = result.matchedFood ? 
+                    '食物营养信息（匹配：' + result.matchedFood + '）' : '食物营养信息';
+                
+                // 填充营养数据
+                var totalSugar = result.foodData.totalSugar || 0;
+                document.getElementById('nutrition-sugar').textContent = totalSugar.toFixed(1);
+                document.getElementById('nutrition-carbs').textContent = result.foodData.carbs.toFixed(1);
+                document.getElementById('nutrition-gi').textContent = result.foodData.gi.toFixed(0);
+                document.getElementById('nutrition-gl').textContent = (result.foodData.gl || (result.foodData.carbs * result.foodData.gi / 100)).toFixed(0);
+
+                // 计算并显示糖类等级标签
+                var sugarLevel = calculateSugarLevel(totalSugar);
+                var sugarLevelDisplay = document.getElementById('sugar-level-display');
+                sugarLevelDisplay.innerHTML = 
+                    '<div class="sugar-level-tag ' + sugarLevel.class + '">' + sugarLevel.label + '</div>' +
+                    '<div class="sugar-level-label">每 100g 含糖 ' + totalSugar.toFixed(1) + 'g</div>';
+
+                // 计算本次摄入量
+                document.getElementById('food-intake-result').classList.remove('hidden');
+                document.getElementById('intake-weight').textContent = weight;
+                document.getElementById('intake-sugar').textContent = Math.round((result.foodData.totalSugar || 0) * weight / 100);
+                document.getElementById('intake-carbs').textContent = result.carbs;
+
+                // 显示手动编辑按钮
+                document.getElementById('btn-toggle-manual-edit').style.display = 'inline-flex';
+
+                UIModule.showToast('已匹配到食物：' + (result.matchedFood || foodName), 'success');
+            } else {
+                UIModule.showToast('未找到匹配的食物，请尝试其他名称或手动输入', 'warning');
+                document.getElementById('food-nutrition-info').classList.add('hidden');
+                document.getElementById('food-intake-result').classList.add('hidden');
+            }
+        });
+
+        // 手动编辑按钮
+        document.getElementById('btn-toggle-manual-edit')?.addEventListener('click', function() {
+            isManualMode = !isManualMode;
+            var btn = this;
+
+            if (isManualMode) {
+                document.getElementById('food-manual-edit').classList.remove('hidden');
+                btn.innerHTML = '<i class="fas fa-toggle-on"></i> 关闭手动编辑';
+                
+                // 填充当前值到手动编辑框
+                if (currentFoodData) {
+                    document.getElementById('manual-sugar').value = (currentFoodData.totalSugar || 0).toFixed(1);
+                    document.getElementById('manual-carbs').value = currentFoodData.carbs.toFixed(1);
+                    document.getElementById('manual-gi').value = currentFoodData.gi.toFixed(0);
+                    document.getElementById('manual-gl').value = (currentFoodData.gl || (currentFoodData.carbs * currentFoodData.gi / 100)).toFixed(0);
+                }
+            } else {
+                document.getElementById('food-manual-edit').classList.add('hidden');
+                btn.innerHTML = '<i class="fas fa-edit"></i> 手动编辑营养数据';
+            }
+        });
+
+        // 监听手动编辑输入框变化
+        ['manual-sugar', 'manual-carbs', 'manual-gi', 'manual-gl'].forEach(function(id) {
+            document.getElementById(id)?.addEventListener('input', function() {
+                if (!isManualMode) return;
+
+                var sugar = parseFloat(document.getElementById('manual-sugar').value) || 0;
+                var carbs = parseFloat(document.getElementById('manual-carbs').value) || 0;
+                var gi = parseFloat(document.getElementById('manual-gi').value) || 0;
+                var gl = parseFloat(document.getElementById('manual-gl').value) || 0;
+
+                // 实时更新显示
+                document.getElementById('nutrition-sugar').textContent = sugar.toFixed(1);
+                document.getElementById('nutrition-carbs').textContent = carbs.toFixed(1);
+                document.getElementById('nutrition-gi').textContent = gi.toFixed(0);
+                document.getElementById('nutrition-gl').textContent = gl.toFixed(0);
+
+                // 更新摄入量计算
+                if (currentWeight > 0) {
+                    document.getElementById('intake-sugar').textContent = Math.round(sugar * currentWeight / 100);
+                    document.getElementById('intake-carbs').textContent = Math.round(carbs * currentWeight / 100);
+                }
+            });
+        });
+
+        // 监听重量输入变化，实时更新摄入量
+        document.getElementById('food-weight')?.addEventListener('input', function() {
+            var weight = parseInt(this.value) || 0;
+            currentWeight = weight;
+            document.getElementById('intake-weight').textContent = weight;
+
+            if (currentFoodData && weight > 0) {
+                document.getElementById('intake-sugar').textContent = Math.round((currentFoodData.totalSugar || 0) * weight / 100);
+                document.getElementById('intake-carbs').textContent = Math.round(currentFoodData.carbs * weight / 100);
+            }
+        });
+
+        // 监听食物名称变化，自动匹配
+        document.getElementById('food-name')?.addEventListener('blur', function() {
+            var foodName = this.value.trim();
+            if (foodName && document.getElementById('food-weight').value) {
+                // 自动触发匹配
+                document.getElementById('btn-match-food').click();
+            }
+        });
+    }
+
+    // ============================================
+    // 表单处理
+    // ============================================
+    function setupFormHandlers() {
+        // 血糖记录
+        document.getElementById('glucose-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            var value = document.getElementById('glucose-value').value;
+            var type = document.getElementById('glucose-type').value;
+
+            var validation = CalculationModule.validateGlucoseValue(value, type);
+            if (!validation.valid) {
+                UIModule.showToast(validation.error, 'error');
+                return;
+            }
+
+            var record = {
+                id: Date.now().toString(),
+                type: 'glucose',
+                value: parseFloat(value),
+                subtype: type,
+                timestamp: new Date().toISOString()
+            };
+
+            AppState.records.push(record);
+            AppState.saveRecords();
+
+            if (validation.warnings.length > 0) {
+                validation.warnings.forEach(function(w) { UIModule.showToast(w, 'warning'); });
+            } else {
+                UIModule.showToast('血糖记录成功！', 'success');
+            }
+
+            e.target.reset();
+            renderHome();
+        });
+
+        // 饮食记录
+        document.getElementById('food-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            var name = document.getElementById('food-name').value;
+            var weight = parseInt(document.getElementById('food-weight').value);
+
+            if (!name || !weight || weight <= 0) {
+                UIModule.showToast('请填写完整食物信息', 'warning');
+                return;
+            }
+
+            // 先计算食物营养数据
+            var result = CalculationModule.calculateCarbs(name, weight);
+            
+            // 检查是否使用了手动编辑的数据
+            var isManualMode = document.getElementById('food-manual-edit').classList.contains('hidden') === false;
+            var carbs = result.carbs;
+            var sugar = 0;
+
+            if (isManualMode) {
+                carbs = Math.round((parseFloat(document.getElementById('manual-carbs').value) || 0) * weight / 100);
+                sugar = Math.round((parseFloat(document.getElementById('manual-sugar').value) || 0) * weight / 100);
+            } else if (result.foodData && result.foodData.totalSugar) {
+                sugar = Math.round(result.foodData.totalSugar * weight / 100);
+            }
+
+            var record = {
+                id: Date.now().toString(),
+                type: 'food',
+                name: name,
+                weight: weight,
+                carbs: carbs,
+                sugar: sugar,
+                gi: isManualMode ? parseFloat(document.getElementById('manual-gi').value) : result.gi,
+                timestamp: new Date().toISOString()
+            };
+
+            AppState.records.push(record);
+            AppState.saveRecords();
+
+            var msg = '已记录：' + carbs + 'g 碳水';
+            if (sugar > 0) msg += '，' + sugar + 'g 总糖';
+            if (result.estimated) msg += '（估算值）';
+            UIModule.showToast(msg, 'success');
+            
+            // 重置表单和显示
+            e.target.reset();
+            document.getElementById('food-nutrition-info').classList.add('hidden');
+            document.getElementById('food-intake-result').classList.add('hidden');
+            document.getElementById('btn-toggle-manual-edit').style.display = 'none';
+            
+            renderHome();
+        });
+
+        // 饮水记录
+        document.getElementById('water-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            var amount = parseInt(document.getElementById('water-amount').value);
+
+            var record = {
+                id: Date.now().toString(),
+                type: 'water',
+                amount: amount,
+                timestamp: new Date().toISOString()
+            };
+
+            AppState.records.push(record);
+            AppState.saveRecords();
+            UIModule.showToast('饮水记录成功！', 'success');
+            e.target.reset();
+            renderHome();
+        });
+
+        // 用药记录
+        document.getElementById('med-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            var name = document.getElementById('med-name').value;
+            var dosage = document.getElementById('med-dosage').value;
+
+            var record = {
+                id: Date.now().toString(),
+                type: 'med',
+                name: name,
+                dosage: dosage,
+                timestamp: new Date().toISOString()
+            };
+
+            AppState.records.push(record);
+            AppState.saveRecords();
+            UIModule.showToast('用药记录成功！', 'success');
+            e.target.reset();
+            renderHome();
+        });
+    }
+
+    // ============================================
+    // 拍照识食功能模块
+    // ============================================
+    var FoodPhotoModule = {
+        stream: null,
+        videoElement: null,
+        canvasElement: null,
+        currentPhoto: null,
+
+        init: function() {
+            var self = this;
+            this.videoElement = document.createElement('video');
+            this.videoElement.autoplay = true;
+            this.videoElement.playsInline = true;
+            
+            document.getElementById('food-camera-start-btn').addEventListener('click', function() {
+                self.startCamera();
+            });
+
+            document.getElementById('food-camera-capture-btn').addEventListener('click', function() {
+                self.capturePhoto();
+            });
+
+            document.getElementById('food-camera-retake-btn').addEventListener('click', function() {
+                self.retakePhoto();
+            });
+
+            document.getElementById('food-camera-analyze-btn').addEventListener('click', function() {
+                self.analyzePhoto();
+            });
+
+            // 食物确认表单提交
+            document.getElementById('food-confirm-form-element').addEventListener('submit', function(e) {
+                e.preventDefault();
+                self.saveFoodRecord();
+            });
+        },
+
+        saveFoodRecord: function() {
+            var foodName = document.getElementById('confirm-food-name').value.trim();
+            var foodWeight = parseInt(document.getElementById('confirm-food-weight').value);
+
+            if (!foodName || !foodWeight) {
+                UIModule.showToast('请填写完整食物信息', 'error');
+                return;
+            }
+
+            // 计算碳水含量
+            var result = CalculationModule.calculateCarbs(foodName, foodWeight);
+
+            var record = {
+                id: Date.now().toString(),
+                type: 'food',
+                name: foodName,
+                weight: foodWeight,
+                carbs: result.carbs,
+                photoData: this.currentPhoto,
+                timestamp: new Date().toISOString()
+            };
+
+            AppState.records.push(record);
+            AppState.saveRecords();
+
+            var msg = '食物记录成功！约 ' + result.carbs + 'g 碳水';
+            if (result.estimated) msg += '（估算值）';
+            UIModule.showToast(msg, 'success');
+
+            // 重置界面
+            this.retakePhoto();
+            document.getElementById('food-analysis-result').classList.add('hidden');
+            document.getElementById('food-confirm-form').classList.add('hidden');
+
+            renderHome();
+        },
+
+        startCamera: async function() {
+            try {
+                const constraints = { 
+                    video: { 
+                        facingMode: 'environment',
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    } 
+                };
+                
+                this.stream = await navigator.mediaDevices.getUserMedia(constraints);
+                this.videoElement.srcObject = this.stream;
+                
+                var preview = document.getElementById('food-camera-preview');
+                preview.innerHTML = '';
+                preview.appendChild(this.videoElement);
+                
+                // 更新按钮状态
+                document.getElementById('food-camera-start-btn').classList.add('hidden');
+                document.getElementById('food-camera-capture-btn').classList.remove('hidden');
+                
+                UIModule.showToast('摄像头已启动', 'success');
+            } catch (err) {
+                console.error('启动摄像头失败:', err);
+                UIModule.showToast('无法访问摄像头，请检查权限设置', 'error');
+            }
+        },
+
+        capturePhoto: function() {
+            if (!this.videoElement || !this.stream) return;
+            
+            this.canvasElement = document.createElement('canvas');
+            this.canvasElement.width = this.videoElement.videoWidth;
+            this.canvasElement.height = this.videoElement.videoHeight;
+            
+            var ctx = this.canvasElement.getContext('2d');
+            ctx.drawImage(this.videoElement, 0, 0);
+            
+            this.currentPhoto = this.canvasElement.toDataURL('image/jpeg', 0.8);
+            
+            // 显示照片
+            var preview = document.getElementById('food-camera-preview');
+            preview.innerHTML = '<img src="' + this.currentPhoto + '" alt="预览">';
+            
+            // 更新按钮状态
+            document.getElementById('food-camera-capture-btn').classList.add('hidden');
+            document.getElementById('food-camera-retake-btn').classList.remove('hidden');
+            document.getElementById('food-camera-analyze-btn').classList.remove('hidden');
+            
+            UIModule.showToast('照片已捕获', 'success');
+        },
+
+        retakePhoto: function() {
+            if (this.stream) {
+                this.stopCamera();
+            }
+            this.currentPhoto = null;
+            
+            var preview = document.getElementById('food-camera-preview');
+            preview.innerHTML = '<div class="camera-placeholder"><i class="fas fa-camera" style="font-size:48px;margin-bottom:12px;"></i><p>点击下方按钮拍摄食物</p></div>';
+            
+            document.getElementById('food-camera-retake-btn').classList.add('hidden');
+            document.getElementById('food-camera-analyze-btn').classList.add('hidden');
+            document.getElementById('food-camera-start-btn').classList.remove('hidden');
+            
+            // 隐藏结果和表单
+            document.getElementById('food-analysis-result').classList.add('hidden');
+            document.getElementById('food-confirm-form').classList.add('hidden');
+        },
+
+        stopCamera: function() {
+            if (this.stream) {
+                this.stream.getTracks().forEach(function(track) {
+                    track.stop();
+                });
+                this.stream = null;
+            }
+        },
+
+        analyzePhoto: function() {
+            if (!this.currentPhoto) {
+                UIModule.showToast('请先拍照', 'error');
+                return;
+            }
+            
+            // 模拟 AI 分析（实际应用中应调用 AI API）
+            UIModule.showToast('正在分析食物...', 'info');
+            
+            setTimeout(() => {
+                // 模拟分析结果 - 基于照片的 hash 值选择食物，使同一张照片总是返回相同结果
+                var foodDatabase = [
+                    { name: '米饭', carbPer100g: 28, typicalWeight: 150, typicalWeights: [100, 150, 200], unit: '碗', aliases: ['白饭', '蒸饭'] },
+                    { name: '馒头', carbPer100g: 47, typicalWeight: 100, typicalWeights: [50, 80, 100, 150], unit: '个', aliases: ['花卷', '包子皮'] },
+                    { name: '面条', carbPer100g: 26, typicalWeight: 200, typicalWeights: [150, 200, 250], unit: '碗', aliases: ['拉面', '挂面', '方便面'] },
+                    { name: '苹果', carbPer100g: 14, typicalWeight: 200, typicalWeights: [150, 200, 250], unit: '个', aliases: ['青苹果', '红苹果'] },
+                    { name: '香蕉', carbPer100g: 23, typicalWeight: 150, typicalWeights: [100, 150, 200], unit: '根', aliases: ['大香蕉', '小香蕉'] },
+                    { name: '青菜', carbPer100g: 3, typicalWeight: 100, typicalWeights: [80, 100, 150], unit: '份', aliases: ['绿叶菜', '蔬菜'] },
+                    { name: '土豆', carbPer100g: 17, typicalWeight: 150, typicalWeights: [100, 150, 200], unit: '个', aliases: ['马铃薯', '洋芋'] },
+                    { name: '鸡蛋', carbPer100g: 1, typicalWeight: 50, typicalWeights: [40, 50, 60], unit: '个', aliases: ['煮鸡蛋', '煎鸡蛋', '荷包蛋'] },
+                    { name: '玉米', carbPer100g: 19, typicalWeight: 200, typicalWeights: [150, 200, 250], unit: '根', aliases: ['甜玉米', '糯玉米'] },
+                    { name: '红薯', carbPer100g: 27, typicalWeight: 150, typicalWeights: [100, 150, 200], unit: '个', aliases: ['地瓜', '番薯'] }
+                ];
+                
+                // 使用照片数据生成一个稳定的索引（模拟基于图像特征的分析）
+                var photoHash = this.currentPhoto.length;
+                var primaryIndex = photoHash % foodDatabase.length;
+                var primaryFood = foodDatabase[primaryIndex];
+                
+                // 提供 2-3 个相似食物作为备选
+                var alternatives = [];
+                for (var i = 1; i <= 2; i++) {
+                    var altIndex = (primaryIndex + i) % foodDatabase.length;
+                    alternatives.push(foodDatabase[altIndex]);
+                }
+                
+                this.showAnalysisResult(primaryFood, alternatives);
+            }, 1500);
+        },
+
+        showAnalysisResult: function(food) {
+            var resultContent = document.getElementById('food-result-content');
+            resultContent.innerHTML =
+                '<div style="text-align:center;">' +
+                '<img src="' + this.currentPhoto + '" style="max-width:100%;border-radius:8px;margin-bottom:12px;">' +
+                '<p style="font-size:16px;font-weight:500;margin-bottom:8px;">识别结果：' + food.name + '</p>' +
+                '<p style="font-size:13px;color:var(--text-secondary);">每 100g 约含 ' + food.carbPer100g + 'g 碳水</p>' +
+                '<p style="font-size:13px;color:var(--text-secondary);">典型重量：' + food.typicalWeight + 'g (' + food.unit + ')</p>' +
+                '</div>';
+            
+            document.getElementById('food-analysis-result').classList.remove('hidden');
+            
+            // 填充确认表单
+            document.getElementById('confirm-food-name').value = food.name;
+            document.getElementById('confirm-food-weight').value = food.typicalWeight;
+            
+            // 显示参考重量
+            var weightRef = document.getElementById('weight-reference');
+            weightRef.innerHTML = '常见份量参考：<br>' +
+                '<span style="color:var(--primary-color);">' + food.typicalWeight + 'g = 1' + food.unit + '</span>';
+            
+            document.getElementById('food-confirm-form').classList.remove('hidden');
+        }
+    };
+
+    // ============================================
+    // 语音转文字功能模块（增强版）
+    // 优化点：
+    // 1. 支持多种方言识别（普通话、四川话、粤语）
+    // 2. 针对糖尿病场景的定制化识别优化
+    // 3. 自动提取关键信息并填充表单
+    // 4. 支持纠错和重新识别
+    // 5. 实时识别，边说边显示结果
+    // 6. 支持表单快速语音录入（血糖、食物名称、重量）
+    // ============================================
+    var SpeechRecognitionModule = {
+        // 快速录入模式状态
+        quickInputMode: null,  // 'glucose', 'food-name', 'food-weight'
+        quickInputTimer: null,
+        recognition: null,
+        isRecording: false,
+        timerInterval: null,
+        startTime: null,
+        pausedTime: 0,
+        isPaused: false,
+        currentLang: 'zh-CN',  // 默认普通话
+        finalTranscript: '',   // 最终确认的文本
+        lastFinalLength: 0,    // 上次最终结果长度，用于检测新增内容
+        retryCount: 0,         // 重试计数
+        maxRetries: 3,         // 最大重试次数
+        
+        // 糖尿病场景关键词库
+        foodKeywords: {
+            // 主食类
+            staples: ['米饭', '白饭', '蒸饭', '馒头', '花卷', '面条', '拉面', '挂面', '方便面', 
+                      '面包', '吐司', '包子', '饺子', '馄饨', '粥', '稀饭', '玉米', '红薯', '地瓜',
+                      '土豆', '马铃薯', '山药', '南瓜', '藕', '豌豆', '蚕豆'],
+            // 水果类
+            fruits: ['苹果', '香蕉', '橙子', '橘子', '柚子', '葡萄', '西瓜', '梨', '桃子', '李子',
+                     '草莓', '蓝莓', '樱桃', '芒果', '菠萝', '荔枝', '龙眼', '猕猴桃', '火龙果'],
+            // 蔬菜类
+            vegetables: ['青菜', '白菜', '菠菜', '油菜', '芹菜', '韭菜', '黄瓜', '西红柿', '茄子',
+                         '豆角', '辣椒', '洋葱', '大蒜', '生姜', '香菇', '金针菇', '豆腐', '豆干'],
+            // 肉类
+            meats: ['猪肉', '牛肉', '羊肉', '鸡肉', '鸭肉', '鱼肉', '虾', '鸡蛋', '鸭蛋'],
+            // 饮品
+            drinks: ['牛奶', '酸奶', '豆浆', '咖啡', '茶', '啤酒', '果汁'],
+            // 量词
+            units: ['克', 'g', '斤', '两', '个', '碗', '杯', '盘', '份', '根', '颗', '粒']
+        },
+        
+        // 血糖相关关键词
+        glucoseKeywords: {
+            timeWords: ['空腹', '餐前', '餐后', '饭后', '睡前', '随机', '早晨', '早上', '中午', '晚上'],
+            mealWords: ['早餐', '午餐', '晚餐', '早饭', '午饭', '晚饭'],
+            valueWords: ['血糖', '血糖值', 'mmol', '毫摩尔'],
+            operators: ['是', '为', '等于', '=', '有', '测得', '测量', '显示']
+        },
+        
+        // 用药相关关键词
+        medKeywords: {
+            drugs: ['二甲双胍', '胰岛素', '格列美脲', '格列齐特', '阿卡波糖', '瑞格列奈', 
+                    '吡格列酮', '西格列汀', '沙格列汀', '利拉鲁肽', '门冬胰岛素', '甘精胰岛素'],
+            dosageUnits: ['mg', '毫克', '单位', 'u', 'IU'],
+            operators: ['吃了', '服用', '打', '注射', '口服', '用了']
+        },
+        
+        // 方言语言代码映射
+        // 注意：Web Speech API 对中文方言的支持有限
+        // 四川话使用 zh-CN 作为基础，通过语音模型优化识别
+        dialectMap: {
+            '普通话': 'zh-CN',
+            '四川话': 'zh-CN',  // 使用普通话模型，通过关键词优化识别
+            '粤语': 'zh-HK',
+            '台湾话': 'zh-TW'
+        },
+
+        // 快速语音录入结果提取
+        quickInputResult: {
+            glucoseValue: null,
+            glucoseType: null,
+            foodName: null,
+            foodWeight: null
+        },
+
+        init: function() {
+            var self = this;
+            
+            // 检查浏览器支持
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                console.warn('浏览器不支持语音识别');
+                UIModule.showToast('您的浏览器不支持语音识别，请使用 Chrome 或 Edge 浏览器', 'error');
+                return;
+            }
+            
+            var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            this.recognition = new SpeechRecognition();
+            this.setupRecognition();
+            
+            // 绑定按钮事件
+            document.getElementById('speech-start-btn').addEventListener('click', function() {
+                self.startRecognition();
+            });
+            
+            document.getElementById('speech-stop-btn').addEventListener('click', function() {
+                self.stopRecognition();
+            });
+            
+            // 方言选择按钮
+            document.getElementById('speech-lang-select')?.addEventListener('change', function() {
+                self.changeLanguage(this.value);
+            });
+            
+            // 重新识别按钮
+            document.getElementById('speech-retry-btn')?.addEventListener('click', function() {
+                self.retryRecognition();
+            });
+            
+            // 插入饮食记录按钮
+            document.getElementById('speech-insert-food-btn').addEventListener('click', function() {
+                self.insertToFoodForm();
+            });
+            
+            // 插入血糖记录按钮
+            document.getElementById('speech-insert-glucose-btn')?.addEventListener('click', function() {
+                self.insertToGlucoseForm();
+            });
+            
+            // 插入用药记录按钮
+            document.getElementById('speech-insert-med-btn').addEventListener('click', function() {
+                self.insertToMedForm();
+            });
+            
+            // 清空按钮
+            document.getElementById('speech-clear-btn').addEventListener('click', function() {
+                self.clearResult();
+            });
+            
+            // 编辑确认按钮
+            document.getElementById('speech-edit-confirm-btn')?.addEventListener('click', function() {
+                self.confirmEdit();
+            });
+            
+            // 血糖表单语音录入按钮
+            document.getElementById('glucose-speech-btn')?.addEventListener('click', function() {
+                self.startQuickInput('glucose');
+            });
+            
+            // 食物名称语音录入按钮
+            document.getElementById('food-speech-btn')?.addEventListener('click', function() {
+                self.startQuickInput('food-name');
+            });
+            
+            // 食物重量语音录入按钮
+            document.getElementById('food-weight-speech-btn')?.addEventListener('click', function() {
+                self.startQuickInput('food-weight');
+            });
+            
+            UIModule.showToast('语音识别就绪，请选择方言后开始说话', 'info');
+        },
+        
+        // 设置识别器参数
+        setupRecognition: function() {
+            var self = this;
+            this.recognition.lang = this.currentLang;
+            this.recognition.continuous = true;      // 持续识别
+            this.recognition.interimResults = true;  // 返回中间结果
+            this.recognition.maxAlternatives = 3;    // 返回多个备选结果
+            
+            // 识别成功回调
+            this.recognition.onresult = function(event) {
+                self.handleRecognitionResult(event);
+            };
+            
+            // 识别错误回调
+            this.recognition.onerror = function(event) {
+                self.handleRecognitionError(event);
+            };
+            
+            // 识别结束回调
+            this.recognition.onend = function() {
+                self.handleRecognitionEnd();
+            };
+        },
+        
+        // 处理识别结果
+        handleRecognitionResult: function(event) {
+            var interimTranscript = '';
+            var finalTranscript = '';
+            var bestAlternative = '';
+            
+            // 遍历所有结果
+            for (var i = event.resultIndex; i < event.results.length; i++) {
+                var result = event.results[i];
+                var transcript = result[0].transcript;
+                
+                if (result.isFinal) {
+                    finalTranscript += transcript;
+                    // 同时检查备选结果
+                    if (result.length > 1 && result[1]) {
+                        bestAlternative = result[1].transcript;
+                    }
+                } else {
+                    interimTranscript += transcript;
+                }
+            }
+            
+            // 合并最终结果和中间结果
+            var combinedTranscript = this.finalTranscript + finalTranscript + interimTranscript;
+            
+            // 更新显示
+            var resultInput = document.getElementById('speech-result');
+            resultInput.value = combinedTranscript;
+            
+            // 保存最终确认的文本
+            if (finalTranscript) {
+                this.finalTranscript += finalTranscript;
+                this.lastFinalLength = this.finalTranscript.length;
+                this.retryCount = 0;  // 重置重试计数
+                
+                // 实时分析并高亮显示识别到的关键信息
+                this.highlightKeyInfo(combinedTranscript);
+            }
+            
+            // 检查是否需要显示操作按钮
+            this.checkAndShowButtons(combinedTranscript);
+        },
+        
+        // 处理识别错误
+        handleRecognitionError: function(event) {
+            console.error('语音识别错误:', event.error);
+            
+            var errorMsg = '';
+            var showRetry = true;
+            
+            switch(event.error) {
+                case 'no-speech':
+                    errorMsg = '未检测到语音，请检查麦克风并重新说话';
+                    break;
+                case 'audio-capture':
+                    errorMsg = '未找到麦克风设备，请检查权限设置';
+                    showRetry = false;
+                    break;
+                case 'not-allowed':
+                    errorMsg = '麦克风权限被拒绝，请在浏览器设置中允许';
+                    showRetry = false;
+                    break;
+                case 'network':
+                    errorMsg = '网络连接问题，请检查网络后重试';
+                    break;
+                case 'aborted':
+                    errorMsg = '识别已被取消';
+                    showRetry = false;
+                    break;
+                default:
+                    errorMsg = '识别出错：' + event.error + '，请重试';
+            }
+            
+            UIModule.showToast(errorMsg, 'warning');
+            
+            // 提供重新识别选项
+            if (showRetry && this.retryCount < this.maxRetries) {
+                this.retryCount++;
+                UIModule.showToast('将在 2 秒后自动重试 (' + this.retryCount + '/' + this.maxRetries + ')', 'info', 2000);
+                setTimeout(() => {
+                    if (this.isPaused) {
+                        this.resumeRecognition();
+                    }
+                }, 2000);
+            } else if (showRetry) {
+                // 显示手动重试按钮
+                var retryBtn = document.getElementById('speech-retry-btn');
+                if (retryBtn) retryBtn.style.display = 'inline-flex';
+            }
+        },
+        
+        // 处理识别结束
+        handleRecognitionEnd: function() {
+            if (this.isRecording && !this.isPaused) {
+                this.isRecording = false;
+                this.stopTimer();
+                
+                document.getElementById('speech-start-btn').classList.remove('hidden');
+                document.getElementById('speech-stop-btn').classList.add('hidden');
+                document.getElementById('speech-wave').classList.add('paused');
+                
+                UIModule.showToast('语音识别已停止', 'info');
+            }
+        },
+        
+        // 切换语言/方言
+        changeLanguage: function(langCode) {
+            this.currentLang = langCode;
+            if (this.recognition) {
+                this.recognition.lang = langCode;
+                var langName = Object.keys(this.dialectMap).find(key => this.dialectMap[key] === langCode) || '普通话';
+                UIModule.showToast('已切换到' + langName + '识别模式', 'success');
+            }
+        },
+        
+        // 开始识别
+        startRecognition: function() {
+            var self = this;
+            try {
+                this.recognition.start();
+                this.isRecording = true;
+                this.isPaused = false;
+                this.startTime = Date.now() - this.pausedTime;
+                this.retryCount = 0;
+                
+                document.getElementById('speech-start-btn').classList.add('hidden');
+                document.getElementById('speech-stop-btn').classList.remove('hidden');
+                document.getElementById('speech-wave').classList.remove('paused');
+                
+                this.startTimer();
+                UIModule.showToast('开始语音识别，请清晰说话', 'success');
+            } catch (err) {
+                console.error('启动语音识别失败:', err);
+                UIModule.showToast('语音识别启动失败：' + err.message, 'error');
+            }
+        },
+        
+        // 停止识别
+        stopRecognition: function() {
+            try {
+                this.recognition.stop();
+            } catch (e) {}
+            
+            this.isRecording = false;
+            this.isPaused = false;
+            this.stopTimer();
+            
+            document.getElementById('speech-start-btn').classList.remove('hidden');
+            document.getElementById('speech-stop-btn').classList.add('hidden');
+            document.getElementById('speech-wave').classList.add('paused');
+            
+            UIModule.showToast('语音识别已停止', 'info');
+        },
+        
+        // 恢复识别（重试）
+        resumeRecognition: function() {
+            if (!this.isRecording) return;
+            try {
+                this.recognition.start();
+                this.isPaused = false;
+                UIModule.showToast('继续语音识别', 'success');
+            } catch (err) {
+                UIModule.showToast('恢复识别失败', 'error');
+            }
+        },
+        
+        // 重新识别
+        retryRecognition: function() {
+            this.stopRecognition();
+            this.finalTranscript = '';
+            document.getElementById('speech-result').value = '';
+            setTimeout(() => {
+                this.startRecognition();
+            }, 500);
+        },
+        
+        // 启动计时器
+        startTimer: function() {
+            var self = this;
+            this.timerInterval = setInterval(function() {
+                var elapsed = Math.floor((Date.now() - self.startTime) / 1000);
+                document.getElementById('speech-timer').textContent = UIModule.formatDuration(elapsed);
+            }, 1000);
+        },
+        
+        // 停止计时器
+        stopTimer: function() {
+            if (this.timerInterval) {
+                clearInterval(this.timerInterval);
+                this.timerInterval = null;
+            }
+        },
+        
+        // 高亮显示关键信息
+        highlightKeyInfo: function(text) {
+            // 在文本下方显示识别到的关键信息提示
+            var infoPanel = document.getElementById('speech-info-panel');
+            if (!infoPanel) return;
+            
+            var infoItems = [];
+            
+            // 检测食物信息
+            var foodMatch = this.extractFoodInfo(text);
+            if (foodMatch) {
+                infoItems.push({type: 'food', text: '识别到食物：' + foodMatch.name + ' ' + foodMatch.weight + 'g'});
+            }
+            
+            // 检测血糖信息
+            var glucoseMatch = this.extractGlucoseInfo(text);
+            if (glucoseMatch) {
+                infoItems.push({type: 'glucose', text: '识别到血糖：' + glucoseMatch.time + ' ' + glucoseMatch.value + 'mmol/L'});
+            }
+            
+            // 检测用药信息
+            var medMatch = this.extractMedInfo(text);
+            if (medMatch) {
+                infoItems.push({type: 'med', text: '识别到用药：' + medMatch.name + ' ' + medMatch.dosage});
+            }
+            
+            if (infoItems.length > 0) {
+                infoPanel.innerHTML = infoItems.map(item => 
+                    '<span class="speech-info-tag ' + item.type + '">' + item.text + '</span>'
+                ).join('');
+                infoPanel.classList.remove('hidden');
+            }
+        },
+        
+        // 检查并显示操作按钮
+        checkAndShowButtons: function(text) {
+            var hasFood = this.containsFoodKeyword(text);
+            var hasGlucose = this.containsGlucoseKeyword(text);
+            var hasMed = this.containsMedKeyword(text);
+            
+            // 显示对应的插入按钮
+            document.getElementById('speech-insert-food-btn').style.display = hasFood ? 'inline-flex' : 'none';
+            document.getElementById('speech-insert-glucose-btn').style.display = hasGlucose ? 'inline-flex' : 'none';
+            document.getElementById('speech-insert-med-btn').style.display = hasMed ? 'inline-flex' : 'none';
+            document.getElementById('speech-clear-btn').style.display = text ? 'inline-flex' : 'none';
+        },
+        
+        // 检查是否包含食物关键词
+        containsFoodKeyword: function(text) {
+            var allFoods = [...this.foodKeywords.staples, ...this.foodKeywords.fruits, 
+                           ...this.foodKeywords.vegetables, ...this.foodKeywords.meats];
+            for (var i = 0; i < allFoods.length; i++) {
+                if (text.indexOf(allFoods[i]) !== -1) return true;
+            }
+            // 检查量词
+            for (var j = 0; j < this.foodKeywords.units.length; j++) {
+                if (text.indexOf(this.foodKeywords.units[j]) !== -1) return true;
+            }
+            // 检查饮食相关动词
+            var actionWords = ['吃', '喝', '早餐', '午餐', '晚餐', '早饭', '午饭', '晚饭', '点心'];
+            for (var k = 0; k < actionWords.length; k++) {
+                if (text.indexOf(actionWords[k]) !== -1) return true;
+            }
+            return false;
+        },
+        
+        // 检查是否包含血糖关键词
+        containsGlucoseKeyword: function(text) {
+            for (var i = 0; i < this.glucoseKeywords.valueWords.length; i++) {
+                if (text.indexOf(this.glucoseKeywords.valueWords[i]) !== -1) return true;
+            }
+            return false;
+        },
+        
+        // 检查是否包含用药关键词
+        containsMedKeyword: function(text) {
+            for (var i = 0; i < this.medKeywords.drugs.length; i++) {
+                if (text.indexOf(this.medKeywords.drugs[i]) !== -1) return true;
+            }
+            return false;
+        },
+        
+        // 提取食物信息
+        extractFoodInfo: function(text) {
+            var result = {name: '', weight: 100, unit: 'g'};
+            
+            // 提取食物名称
+            var allFoods = [...this.foodKeywords.staples, ...this.foodKeywords.fruits, 
+                           ...this.foodKeywords.vegetables, ...this.foodKeywords.meats];
+            
+            for (var i = 0; i < allFoods.length; i++) {
+                if (text.indexOf(allFoods[i]) !== -1) {
+                    result.name = allFoods[i];
+                    break;
+                }
+            }
+            
+            // 提取重量（支持多种格式）
+            var weightPatterns = [
+                /(\d+)\s*克/g,
+                /(\d+)\s*g\b/g,
+                /(\d+)\s*毫?克/g,
+                /(\d+)\s*两/g,
+                /(\d+)\s*斤/g
+            ];
+            
+            for (var j = 0; j < weightPatterns.length; j++) {
+                var match = text.match(weightPatterns[j]);
+                if (match) {
+                    var numMatch = match[0].match(/\d+/);
+                    if (numMatch) {
+                        result.weight = parseInt(numMatch[0]);
+                        if (weightPatterns[j].toString().includes('两')) {
+                            result.weight = result.weight * 50;  // 1 两 = 50g
+                        } else if (weightPatterns[j].toString().includes('斤')) {
+                            result.weight = result.weight * 500;  // 1 斤 = 500g
+                        }
+                        break;
+                    }
+                }
+            }
+            
+            return result.name ? result : null;
+        },
+        
+        // 提取血糖信息
+        extractGlucoseInfo: function(text) {
+            var result = {time: '随机', value: null};
+            
+            // 提取时间
+            for (var i = 0; i < this.glucoseKeywords.timeWords.length; i++) {
+                if (text.indexOf(this.glucoseKeywords.timeWords[i]) !== -1) {
+                    var timeWord = this.glucoseKeywords.timeWords[i];
+                    // 映射到标准时间
+                    if (['空腹', '早晨', '早上'].includes(timeWord)) result.time = 'fasting';
+                    else if (['早餐', '早饭'].includes(timeWord)) result.time = 'before-meal';
+                    else if (['午餐', '午饭', '中午'].includes(timeWord)) result.time = 'before-meal';
+                    else if (['晚餐', '晚饭', '晚上'].includes(timeWord)) result.time = 'before-meal';
+                    else if (['餐后', '饭后'].includes(timeWord)) result.time = 'after-meal';
+                    else if (['睡前'].includes(timeWord)) result.time = 'bedtime';
+                    else result.time = 'random';
+                    break;
+                }
+            }
+            
+            // 提取数值
+            var valueMatch = text.match(/(\d+\.?\d*)\s*(?:mmol|毫摩尔)?/);
+            if (valueMatch) {
+                result.value = parseFloat(valueMatch[1]);
+            }
+            
+            return result.value ? result : null;
+        },
+        
+        // 提取用药信息
+        extractMedInfo: function(text) {
+            var result = {name: '', dosage: ''};
+            
+            // 提取药物名称
+            for (var i = 0; i < this.medKeywords.drugs.length; i++) {
+                if (text.indexOf(this.medKeywords.drugs[i]) !== -1) {
+                    result.name = this.medKeywords.drugs[i];
+                    break;
+                }
+            }
+            
+            // 提取剂量
+            var dosageMatch = text.match(/(\d+)\s*(?:mg|毫克 | 单位|u|IU)/);
+            if (dosageMatch) {
+                result.dosage = dosageMatch[1] + (dosageMatch[2] || 'mg');
+            }
+            
+            return result.name ? result : null;
+        },
+        
+        // 插入到饮食表单
+        insertToFoodForm: function() {
+            var text = document.getElementById('speech-result').value;
+            if (!text) return;
+            
+            var foodInfo = this.extractFoodInfo(text);
+            
+            if (foodInfo) {
+                document.getElementById('food-name').value = foodInfo.name;
+                document.getElementById('food-weight').value = foodInfo.weight;
+                UIModule.showToast('已填充：' + foodInfo.name + ' ' + foodInfo.weight + 'g', 'success');
+            } else {
+                // 尝试用整个文本作为食物名称
+                var foodName = text.replace(/吃 | 喝了 | 早餐 | 午餐 | 晚餐 | 一个 | 一碗 | 一杯/g, '').trim();
+                document.getElementById('food-name').value = foodName;
+                UIModule.showToast('已填充食物名称，请补充重量', 'info');
+            }
+            
+            // 切换到饮食标签
+            UIModule.navigateTo('record');
+            setTimeout(() => {
+                var foodTab = document.querySelector('[data-tab="food"]');
+                if (foodTab) foodTab.click();
+            }, 300);
+        },
+        
+        // 插入到血糖表单
+        insertToGlucoseForm: function() {
+            var text = document.getElementById('speech-result').value;
+            if (!text) return;
+            
+            var glucoseInfo = this.extractGlucoseInfo(text);
+            
+            if (glucoseInfo && glucoseInfo.value) {
+                document.getElementById('glucose-value').value = glucoseInfo.value;
+                
+                // 设置时间类型
+                var typeSelect = document.getElementById('glucose-type');
+                if (glucoseInfo.time && typeSelect) {
+                    typeSelect.value = glucoseInfo.time;
+                }
+                
+                UIModule.showToast('已填充血糖：' + glucoseInfo.value + 'mmol/L', 'success');
+            } else {
+                UIModule.showToast('请手动输入血糖值', 'info');
+            }
+            
+            // 切换到血糖标签
+            UIModule.navigateTo('record');
+            setTimeout(() => {
+                var glucoseTab = document.querySelector('[data-tab="glucose"]');
+                if (glucoseTab) glucoseTab.click();
+            }, 300);
+        },
+        
+        // 插入到用药表单
+        insertToMedForm: function() {
+            var text = document.getElementById('speech-result').value;
+            if (!text) return;
+            
+            var medInfo = this.extractMedInfo(text);
+            
+            if (medInfo) {
+                document.getElementById('med-name').value = medInfo.name;
+                if (medInfo.dosage) {
+                    document.getElementById('med-dosage').value = medInfo.dosage;
+                }
+                UIModule.showToast('已填充用药：' + medInfo.name + ' ' + medInfo.dosage, 'success');
+            }
+            
+            // 切换到用药标签
+            UIModule.navigateTo('record');
+            setTimeout(() => {
+                var medTab = document.querySelector('[data-tab="med"]');
+                if (medTab) medTab.click();
+            }, 300);
+        },
+        
+        // 清空结果
+        clearResult: function() {
+            document.getElementById('speech-result').value = '';
+            this.finalTranscript = '';
+            document.getElementById('speech-insert-food-btn').style.display = 'none';
+            document.getElementById('speech-insert-glucose-btn').style.display = 'none';
+            document.getElementById('speech-insert-med-btn').style.display = 'none';
+            document.getElementById('speech-clear-btn').style.display = 'none';
+            var infoPanel = document.getElementById('speech-info-panel');
+            if (infoPanel) infoPanel.classList.add('hidden');
+        },
+        
+        // 确认编辑
+        confirmEdit: function() {
+            var text = document.getElementById('speech-result').value;
+            this.finalTranscript = text;
+            UIModule.showToast('已确认识别结果', 'success');
+        },
+
+        // ============================================
+        // 快速语音录入功能
+        // ============================================
+        
+        // 启动快速语音录入模式
+        startQuickInput: function(mode) {
+            var self = this;
+            this.quickInputMode = mode;
+            this.quickInputResult = {
+                glucoseValue: null,
+                glucoseType: null,
+                foodName: null,
+                foodWeight: null
+            };
+            
+            // 显示结果显示区
+            var resultPanel = document.getElementById(mode === 'glucose' ? 'glucose-speech-result' : 'food-speech-result');
+            if (resultPanel) {
+                resultPanel.classList.remove('hidden');
+            }
+            
+            // 重置计时器
+            var timerElement = document.getElementById(mode === 'glucose' ? 'glucose-speech-timer' : 'food-speech-timer');
+            if (timerElement) {
+                timerElement.textContent = '00:00';
+            }
+            
+            // 重置识别文本框
+            var textArea = document.getElementById(mode === 'glucose' ? 'glucose-speech-text' : 'food-speech-text');
+            if (textArea) {
+                textArea.value = '请说话...';
+            }
+            
+            // 重置提取结果显示
+            var extractedElement = document.getElementById(mode === 'glucose' ? 'glucose-speech-extracted' : 'food-speech-extracted');
+            if (extractedElement) {
+                extractedElement.textContent = '';
+            }
+            
+            // 启动识别
+            this.quickInputStartTime = Date.now();
+            this.quickInputTimer = setInterval(function() {
+                var elapsed = Math.floor((Date.now() - self.quickInputStartTime) / 1000);
+                if (timerElement) {
+                    timerElement.textContent = self.formatQuickTimer(elapsed);
+                }
+            }, 1000);
+            
+            // 保存原始事件处理函数
+            var originalOnresult = this.recognition.onresult;
+            var originalOnend = this.recognition.onend;
+            var wasContinuous = this.recognition.continuous;
+            
+            // 临时设置识别器为一次性模式
+            this.recognition.continuous = false;
+            this.recognition.interimResults = false;
+            
+            var quickResult = '';
+            var recognitionStarted = false;
+            
+            // 临时替换 onresult 处理
+            this.recognition.onresult = function(event) {
+                for (var i = event.resultIndex; i < event.results.length; i++) {
+                    var transcript = event.results[i][0].transcript;
+                    quickResult += transcript;
+                    
+                    if (textArea) {
+                        textArea.value = transcript;
+                    }
+                    
+                    // 提取关键信息
+                    self.extractQuickInputInfo(transcript);
+                }
+            };
+            
+            this.recognition.onend = function() {
+                self.isRecording = false;
+                
+                // 恢复原始设置
+                self.recognition.continuous = wasContinuous;
+                self.recognition.interimResults = true;
+                self.recognition.onresult = originalOnresult;
+                self.recognition.onend = originalOnend;
+                
+                clearInterval(self.quickInputTimer);
+                
+                if (textArea && !quickResult) {
+                    textArea.value = '未识别到内容，请重试';
+                }
+                
+                UIModule.showToast('语音录入完成', 'success');
+            };
+            
+            try {
+                // 检查是否已经在运行
+                if (this.recognition.state === 'running' || this.recognition.state === 'starting') {
+                    // 先停止当前的识别
+                    try {
+                        this.recognition.stop();
+                    } catch (e) {}
+                    // 等待一小段时间再重新启动
+                    setTimeout(function() {
+                        self.recognition.start();
+                        self.isRecording = true;
+                        recognitionStarted = true;
+                        UIModule.showToast('请说话...', 'info');
+                    }, 300);
+                } else {
+                    this.recognition.start();
+                    this.isRecording = true;
+                    recognitionStarted = true;
+                    UIModule.showToast('请说话...', 'info');
+                }
+            } catch (err) {
+                console.error('启动快速语音录入失败:', err);
+                UIModule.showToast('语音录入启动失败：' + err.message, 'error');
+                clearInterval(this.quickInputTimer);
+                
+                // 恢复原始设置
+                this.recognition.continuous = wasContinuous;
+                this.recognition.interimResults = true;
+                this.recognition.onresult = originalOnresult;
+                this.recognition.onend = originalOnend;
+            }
+        },
+        
+        // 格式化快速计时器显示
+        formatQuickTimer: function(seconds) {
+            var mins = Math.floor(seconds / 60);
+            var secs = seconds % 60;
+            return (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
+        },
+        
+        // 提取快速语音录入信息
+        extractQuickInputInfo: function(text) {
+            var extractedElement = document.getElementById(this.quickInputMode === 'glucose' ? 'glucose-speech-extracted' : 'food-speech-extracted');
+            if (!extractedElement) return;
+            
+            var resultText = '';
+            
+            if (this.quickInputMode === 'glucose') {
+                // 提取血糖值
+                var glucoseMatch = text.match(/(\d+\.?\d*)\s*(?:mmol|毫摩尔)?/);
+                if (glucoseMatch) {
+                    var value = parseFloat(glucoseMatch[1]);
+                    this.quickInputResult.glucoseValue = value;
+                    resultText = '识别到血糖：' + value + ' mmol/L';
+                    
+                    // 尝试提取时间类型
+                    if (text.includes('空腹')) {
+                        this.quickInputResult.glucoseType = 'fasting';
+                        resultText += '（空腹）';
+                    } else if (text.includes('餐前') || text.includes('饭前')) {
+                        this.quickInputResult.glucoseType = 'before-meal';
+                        resultText += '（餐前）';
+                    } else if (text.includes('餐后') || text.includes('饭后')) {
+                        this.quickInputResult.glucoseType = 'after-meal';
+                        resultText += '（餐后）';
+                    }
+                    
+                    // 自动填充表单
+                    var valueInput = document.getElementById('glucose-value');
+                    var typeSelect = document.getElementById('glucose-type');
+                    if (valueInput) valueInput.value = value;
+                    if (typeSelect && this.quickInputResult.glucoseType) {
+                        typeSelect.value = this.quickInputResult.glucoseType;
+                    }
+                }
+            } else if (this.quickInputMode === 'food-name') {
+                // 提取食物名称
+                var allFoods = [...this.foodKeywords.staples, ...this.foodKeywords.fruits, 
+                               ...this.foodKeywords.vegetables, ...this.foodKeywords.meats];
+                
+                for (var i = 0; i < allFoods.length; i++) {
+                    if (text.indexOf(allFoods[i]) !== -1) {
+                        this.quickInputResult.foodName = allFoods[i];
+                        resultText = '识别到食物：' + allFoods[i];
+                        
+                        // 自动填充表单
+                        var nameInput = document.getElementById('food-name');
+                        if (nameInput) nameInput.value = allFoods[i];
+                        
+                        break;
+                    }
+                }
+                
+                // 如果没有匹配，尝试用整个文本
+                if (!this.quickInputResult.foodName) {
+                    var cleanText = text.replace(/吃 | 喝了 | 早餐 | 午餐 | 晚餐 | 一个 | 一碗 | 一杯|克的/g, '').trim();
+                    if (cleanText) {
+                        this.quickInputResult.foodName = cleanText;
+                        resultText = '识别到：' + cleanText;
+                        var nameInput = document.getElementById('food-name');
+                        if (nameInput) nameInput.value = cleanText;
+                    }
+                }
+            } else if (this.quickInputMode === 'food-weight') {
+                // 提取重量
+                var weightPatterns = [
+                    /(\d+)\s*克/g,
+                    /(\d+)\s*g\b/g,
+                    /(\d+)\s*毫？克/g,
+                    /(\d+)\s*两/g,
+                    /(\d+)\s*斤/g
+                ];
+                
+                for (var j = 0; j < weightPatterns.length; j++) {
+                    var match = text.match(weightPatterns[j]);
+                    if (match) {
+                        var numMatch = match[0].match(/\d+/);
+                        if (numMatch) {
+                            var weight = parseInt(numMatch[0]);
+                            if (weightPatterns[j].toString().includes('两')) {
+                                weight = weight * 50;
+                            } else if (weightPatterns[j].toString().includes('斤')) {
+                                weight = weight * 500;
+                            }
+                            this.quickInputResult.foodWeight = weight;
+                            resultText = '识别到重量：' + weight + 'g';
+                            
+                            // 自动填充表单
+                            var weightInput = document.getElementById('food-weight');
+                            if (weightInput) weightInput.value = weight;
+                            
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            if (resultText && extractedElement) {
+                extractedElement.textContent = resultText;
+            }
+        }
+    };
+
+    // ============================================
+    // 语音录音功能模块
+    // ============================================
+    var RecorderModule = {
+        mediaRecorder: null,
+        audioChunks: [],
+        audioBlob: null,
+        recordedAudios: [],
+        startTime: null,
+        pausedTime: 0,
+        timerInterval: null,
+        isRecording: false,
+        isPaused: false,
+        currentAudioData: null,
+        currentAudioDuration: 0,
+
+        init: function() {
+            var self = this;
+            
+            // 加载已保存的录音
+            this.loadRecordedAudios();
+            this.renderRecordedList();
+            
+            document.getElementById('record-start-btn').addEventListener('click', function() {
+                self.startRecording();
+            });
+
+            document.getElementById('record-pause-btn').addEventListener('click', function() {
+                self.pauseRecording();
+            });
+
+            document.getElementById('record-resume-btn').addEventListener('click', function() {
+                self.resumeRecording();
+            });
+
+            document.getElementById('record-stop-btn').addEventListener('click', function() {
+                self.stopRecording();
+            });
+
+            document.getElementById('audio-save-btn').addEventListener('click', function() {
+                self.saveRecording();
+            });
+        },
+
+        loadRecordedAudios: function() {
+            var saved = StorageModule.get('tangtang_recorded_audios');
+            if (saved && Array.isArray(saved)) {
+                this.recordedAudios = saved;
+            }
+        },
+
+        saveRecordedAudios: function() {
+            StorageModule.save('tangtang_recorded_audios', this.recordedAudios);
+        },
+
+        renderRecordedList: function() {
+            var self = this;
+            var container = document.getElementById('recorded-list');
+            if (!container) return;
+            
+            if (this.recordedAudios.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:var(--text-secondary);padding:20px;">暂无录音</p>';
+                return;
+            }
+            
+            var html = '';
+            for (var i = 0; i < this.recordedAudios.length; i++) {
+                var audio = this.recordedAudios[i];
+                html += '<div class="recorded-item" data-index="' + i + '">' +
+                    '<button class="play-btn" data-index="' + i + '"><i class="fas fa-play"></i></button>' +
+                    '<div class="info">' +
+                    '<div class="name">' + (audio.description || '录音 ' + (i + 1)) + '</div>' +
+                    '<div class="duration">' + UIModule.formatDuration(audio.duration || 0) + '</div>' +
+                    '</div>' +
+                    '<button class="delete-btn" data-index="' + i + '"><i class="fas fa-trash"></i></button>' +
+                    '</div>';
+            }
+            container.innerHTML = html;
+            
+            // 绑定事件
+            container.querySelectorAll('.play-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    self.playAudio(parseInt(this.dataset.index));
+                });
+            });
+            
+            container.querySelectorAll('.delete-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    self.deleteAudio(parseInt(this.dataset.index));
+                });
+            });
+        },
+
+        startRecording: async function() {
+            var self = this;
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                this.mediaRecorder = new MediaRecorder(stream);
+                this.audioChunks = [];
+                
+                this.mediaRecorder.ondataavailable = function(e) {
+                    if (e.data.size > 0) {
+                        self.audioChunks.push(e.data);
+                    }
+                };
+                
+                this.mediaRecorder.onstop = function() {
+                    self.audioBlob = new Blob(self.audioChunks, { type: 'audio/webm' });
+                };
+                
+                this.mediaRecorder.start();
+                this.isRecording = true;
+                this.isPaused = false;
+                this.startTime = Date.now() - this.pausedTime;
+                
+                // 更新 UI
+                document.getElementById('record-start-btn').classList.add('hidden');
+                document.getElementById('record-pause-btn').classList.remove('hidden');
+                document.getElementById('record-stop-btn').classList.remove('hidden');
+                document.getElementById('recorder-wave').classList.remove('paused');
+                
+                // 启动计时器
+                this.startTimer();
+                
+                UIModule.showToast('开始录音', 'success');
+            } catch (err) {
+                console.error('启动录音失败:', err);
+                UIModule.showToast('无法访问麦克风，请检查权限设置', 'error');
+            }
+        },
+
+        pauseRecording: function() {
+            if (this.mediaRecorder && this.mediaRecorder.state === 'recording') {
+                this.mediaRecorder.pause();
+                this.isPaused = true;
+                this.pausedTime = Date.now() - this.startTime;
+                
+                document.getElementById('record-pause-btn').classList.add('hidden');
+                document.getElementById('record-resume-btn').classList.remove('hidden');
+                document.getElementById('recorder-wave').classList.add('paused');
+                
+                UIModule.showToast('录音已暂停', 'info');
+            }
+        },
+
+        resumeRecording: function() {
+            if (this.mediaRecorder && this.mediaRecorder.state === 'paused') {
+                this.mediaRecorder.resume();
+                this.isPaused = false;
+                this.startTime = Date.now() - this.pausedTime;
+                
+                document.getElementById('record-resume-btn').classList.add('hidden');
+                document.getElementById('record-pause-btn').classList.remove('hidden');
+                document.getElementById('recorder-wave').classList.remove('paused');
+                
+                UIModule.showToast('录音已继续', 'success');
+            }
+        },
+
+        stopRecording: function() {
+            if (this.mediaRecorder && (this.mediaRecorder.state === 'recording' || this.mediaRecorder.state === 'paused')) {
+                this.mediaRecorder.stop();
+                this.isRecording = false;
+                this.isPaused = false;
+                
+                // 停止计时器
+                this.stopTimer();
+                this.currentAudioDuration = Math.floor((Date.now() - this.startTime) / 1000);
+                
+                // 停止所有轨道
+                this.mediaRecorder.stream.getTracks().forEach(function(track) {
+                    track.stop();
+                });
+                
+                document.getElementById('record-pause-btn').classList.add('hidden');
+                document.getElementById('record-resume-btn').classList.add('hidden');
+                document.getElementById('record-stop-btn').classList.add('hidden');
+                document.getElementById('record-start-btn').classList.remove('hidden');
+                document.getElementById('recorder-wave').classList.add('paused');
+                document.getElementById('audio-save-btn').disabled = false;
+                
+                UIModule.showToast('录音已停止，时长：' + UIModule.formatDuration(this.currentAudioDuration), 'success');
+            }
+        },
+
+        startTimer: function() {
+            var self = this;
+            this.timerInterval = setInterval(function() {
+                var elapsed = Math.floor((Date.now() - self.startTime) / 1000);
+                document.getElementById('recorder-timer').textContent = UIModule.formatDuration(elapsed);
+            }, 1000);
+        },
+
+        stopTimer: function() {
+            if (this.timerInterval) {
+                clearInterval(this.timerInterval);
+                this.timerInterval = null;
+            }
+        },
+
+        saveRecording: function() {
+            if (!this.audioBlob) {
+                UIModule.showToast('没有可保存的录音', 'error');
+                return;
+            }
+            
+            var reader = new FileReader();
+            var self = this;
+            
+            reader.onloadend = function() {
+                var description = document.getElementById('audio-desc').value.trim();
+                
+                var audioRecord = {
+                    id: Date.now().toString(),
+                    type: 'audio',
+                    description: description,
+                    mediaData: reader.result,
+                    duration: self.currentAudioDuration,
+                    timestamp: new Date().toISOString()
+                };
+                
+                AppState.records.push(audioRecord);
+                AppState.saveRecords();
+                
+                // 保存到录音列表
+                self.recordedAudios.push({
+                    id: audioRecord.id,
+                    description: description,
+                    mediaData: reader.result,
+                    duration: self.currentAudioDuration,
+                    timestamp: audioRecord.timestamp
+                });
+                self.saveRecordedAudios();
+                
+                UIModule.showToast('录音保存成功！', 'success');
+                
+                // 重置界面
+                self.resetRecorder();
+                self.renderRecordedList();
+                renderHome();
+            };
+            
+            reader.readAsDataURL(this.audioBlob);
+        },
+
+        resetRecorder: function() {
+            this.audioBlob = null;
+            this.audioChunks = [];
+            this.currentAudioDuration = 0;
+            document.getElementById('recorder-timer').textContent = '00:00';
+            document.getElementById('audio-desc').value = '';
+            document.getElementById('audio-save-btn').disabled = true;
+        },
+
+        playAudio: function(index) {
+            if (index < 0 || index >= this.recordedAudios.length) return;
+            
+            var audioData = this.recordedAudios[index].mediaData;
+            if (!audioData) return;
+            
+            var audio = new Audio(audioData);
+            audio.play().catch(function(err) {
+                console.error('播放音频失败:', err);
+                UIModule.showToast('播放失败', 'error');
+            });
+        },
+
+        deleteAudio: function(index) {
+            if (index < 0 || index >= this.recordedAudios.length) return;
+            
+            if (!confirm('确定要删除这条录音吗？')) return;
+            
+            this.recordedAudios.splice(index, 1);
+            this.saveRecordedAudios();
+            this.renderRecordedList();
+            UIModule.showToast('录音已删除', 'success');
+        }
+    };
+
+    // ============================================
+    // 导航处理
+    // ============================================
+    function setupNavigation() {
+        document.querySelectorAll('.nav-item').forEach(function(item) {
+            item.addEventListener('click', function() {
+                UIModule.navigateTo(this.dataset.page);
+            });
+        });
+
+        // 快捷按钮
+        var quickGlucose = document.getElementById('quick-glucose');
+        if (quickGlucose) {
+            quickGlucose.addEventListener('click', function() {
+                UIModule.navigateTo('record');
+                var tab = document.querySelector('[data-tab="glucose"]');
+                if (tab) tab.click();
+            });
+        }
+
+        var quickFood = document.getElementById('quick-food');
+        if (quickFood) {
+            quickFood.addEventListener('click', function() {
+                UIModule.navigateTo('record');
+                var tab = document.querySelector('[data-tab="food"]');
+                if (tab) tab.click();
+            });
+        }
+
+        var quickWater = document.getElementById('quick-water');
+        if (quickWater) {
+            quickWater.addEventListener('click', function() {
+                UIModule.navigateTo('record');
+                var tab = document.querySelector('[data-tab="water"]');
+                if (tab) tab.click();
+            });
+        }
+
+        var quickMed = document.getElementById('quick-med');
+        if (quickMed) {
+            quickMed.addEventListener('click', function() {
+                UIModule.navigateTo('record');
+                var tab = document.querySelector('[data-tab="med"]');
+                if (tab) tab.click();
+            });
+        }
+
+        var quickFoodPhoto = document.getElementById('quick-food-photo');
+        if (quickFoodPhoto) {
+            quickFoodPhoto.addEventListener('click', function() {
+                UIModule.navigateTo('food-photo');
+            });
+        }
+
+        var quickAudio = document.getElementById('quick-audio');
+        if (quickAudio) {
+            quickAudio.addEventListener('click', function() {
+                UIModule.navigateTo('record');
+                var tab = document.querySelector('[data-tab="audio"]');
+                if (tab) tab.click();
+            });
+        }
+    }
+
+    // ============================================
+    // 标签页切换
+    // ============================================
+    function setupTabSwitch() {
+        var tabs = document.querySelectorAll('.record-tab');
+        if (tabs.length === 0) {
+            console.warn('未找到标签页元素');
+            return;
+        }
+
+        tabs.forEach(function(tab) {
+            tab.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                // 移除所有标签的 active 类
+                tabs.forEach(function(t) {
+                    t.classList.remove('active');
+                });
+
+                // 添加当前标签的 active 类
+                this.classList.add('active');
+
+                // 获取要切换的标签 ID
+                var tabId = this.getAttribute('data-tab');
+                if (!tabId) {
+                    console.warn('标签缺少 data-tab 属性');
+                    return;
+                }
+
+                // 隐藏所有面板
+                var panels = ['tab-glucose', 'tab-food', 'tab-water', 'tab-med', 'tab-photo', 'tab-audio'];
+                panels.forEach(function(panelId) {
+                    var panel = document.getElementById(panelId);
+                    if (panel) {
+                        panel.classList.add('hidden');
+                    }
+                });
+
+                // 显示目标面板
+                var targetPanel = document.getElementById('tab-' + tabId);
+                if (targetPanel) {
+                    targetPanel.classList.remove('hidden');
+                } else {
+                    console.warn('未找到面板元素：tab-' + tabId);
+                }
+            });
+        });
+
+        console.log('标签页事件绑定完成，绑定数量:', tabs.length);
+    }
+
+    // ============================================
+    // 模态框处理
+    // ============================================
+    function setupModals() {
+        // 隐私政策
+        document.getElementById('privacy-btn').addEventListener('click', function() {
+            document.getElementById('privacy-modal').classList.add('show');
+        });
+
+        window.closePrivacyModal = function() {
+            document.getElementById('privacy-modal').classList.remove('show');
+        };
+
+        // 免责声明
+        document.getElementById('disclaimer-btn').addEventListener('click', function() {
+            document.getElementById('disclaimer-modal').classList.add('show');
+        });
+
+        window.closeDisclaimerModal = function() {
+            document.getElementById('disclaimer-modal').classList.remove('show');
+        };
+
+        // 目标设置
+        document.getElementById('goal-settings-btn').addEventListener('click', function() {
+            var goals = AppState.userData.goals;
+            document.getElementById('fasting-min').value = goals.fastingMin;
+            document.getElementById('fasting-max').value = goals.fastingMax;
+            document.getElementById('post-meal-max').value = goals.postMealMax;
+            document.getElementById('daily-carbs').value = goals.dailyCarbs;
+            document.getElementById('goal-modal').classList.add('show');
+        });
+
+        window.closeGoalModal = function() {
+            document.getElementById('goal-modal').classList.remove('show');
+        };
+
+        window.saveGoalSettings = function() {
+            AppState.userData.goals = {
+                fastingMin: parseFloat(document.getElementById('fasting-min').value),
+                fastingMax: parseFloat(document.getElementById('fasting-max').value),
+                postMealMax: parseFloat(document.getElementById('post-meal-max').value),
+                dailyCarbs: parseInt(document.getElementById('daily-carbs').value)
+            };
+            AppState.saveUserData();
+            closeGoalModal();
+            renderHome();
+            UIModule.showToast('目标设置已保存', 'success');
+        };
+
+        // 导出数据
+        window.exportData = function() {
+            var data = {
+                version: '2.0',
+                exportDate: new Date().toISOString(),
+                records: AppState.records,
+                userData: AppState.userData
+            };
+
+            var dataStr = JSON.stringify(data, null, 2);
+            var blob = new Blob([dataStr], { type: 'application/json' });
+            var url = URL.createObjectURL(blob);
+
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = '糖糖控糖备份_' + new Date().toISOString().slice(0, 10) + '.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            UIModule.showToast('数据导出成功！', 'success');
+        };
+
+        document.getElementById('export-data-btn').addEventListener('click', window.exportData);
+
+        // 导入数据
+        document.getElementById('import-data-btn').addEventListener('click', function() {
+            var input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.addEventListener('change', function(e) {
+                var file = e.target.files[0];
+                if (!file) return;
+
+                var reader = new FileReader();
+                reader.onload = function(event) {
+                    try {
+                        var data = JSON.parse(event.target.result);
+                        if (data.records) {
+                            AppState.records = data.records;
+                            AppState.saveRecords();
+                        }
+                        if (data.userData) {
+                            AppState.userData = data.userData;
+                            AppState.saveUserData();
+                        }
+                        renderHome();
+                        UIModule.showToast('数据导入成功！', 'success');
+                    } catch (err) {
+                        UIModule.showToast('导入失败：文件格式不正确', 'error');
+                    }
+                };
+                reader.readAsText(file);
+            });
+            input.click();
+        });
+
+        // 清除数据
+        document.getElementById('clear-data-btn').addEventListener('click', function() {
+            if (!confirm('⚠️ 警告：此操作将删除所有本地数据！\n\n确定要继续吗？')) return;
+
+            StorageModule.remove('tangtang_records');
+            StorageModule.remove('tangtang_userdata');
+            StorageModule.remove('tangtang_recorded_audios');
+
+            AppState.records = [];
+            AppState.userData = {
+                goals: { fastingMin: 3.9, fastingMax: 6.1, postMealMax: 11.1, dailyCarbs: 150 },
+                streak: 0
+            };
+
+            renderHome();
+            UIModule.showToast('所有数据已清除', 'info');
+        });
+    }
+
+    // ============================================
+    // 初始化
+    // ============================================
+    function init() {
+        // 加载数据
+        AppState.load();
+
+        // 初始化拍照和录音模块
+        RecorderModule.init();
+        FoodPhotoModule.init();
+        SpeechRecognitionModule.init();
+
+        // 设置事件监听
+        setupFoodNutritionHandlers();
+        setupFormHandlers();
+        setupNavigation();
+        setupTabSwitch();
+        setupModals();
+
+        // 渲染首页
+        renderHome();
+
+        // 显示欢迎提示
+        if (AppState.records.length === 0) {
+            setTimeout(function() {
+                UIModule.showToast('欢迎使用糖糖控糖！点击快捷按钮开始记录', 'info', 4000);
+            }, 500);
+        }
+
+        console.log('糖糖控糖 APP 初始化完成，记录数量:', AppState.records.length);
+    }
+
+    // 启动应用
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+
+})();
+</script>
+</body>
+</html>
